@@ -77,7 +77,7 @@
 .editor-title-input:focus {
   border-color: var(--accent);
   background: var(--bg-mantle);
-  box-shadow: 0 0 0 3px rgba(203, 166, 247, 0.14);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .editor-toolbar-right {
@@ -145,7 +145,7 @@
      a run of 3+ dashes rendered as blank space. */
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
-  line-height: 1.75;
+  line-height: var(--leading);
   padding: 24px 28px;
   outline: none;
   tab-size: 2;
@@ -212,7 +212,7 @@
 
 /* --- Markdown body --- */
 .markdown-body {
-  line-height: 1.75;
+  line-height: var(--leading);
   color: var(--text-primary);
   animation: fadeIn 0.15s ease;
 }
@@ -457,7 +457,7 @@
 }
 
 .preview-tag:hover {
-  background: rgba(203, 166, 247, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 /* --- Wiki-link buttons in preview --- */
@@ -477,13 +477,13 @@
 
 .wikilink--resolved {
   color: var(--accent);
-  background: rgba(203, 166, 247, 0.09);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   text-decoration-style: solid;
-  text-decoration-color: rgba(203, 166, 247, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .wikilink--resolved:hover {
-  background: rgba(203, 166, 247, 0.2);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .wikilink--unresolved {
@@ -755,7 +755,7 @@
   font-family: var(--font-mono);
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
-  line-height: 1.75;
+  line-height: var(--leading);
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: break-word;

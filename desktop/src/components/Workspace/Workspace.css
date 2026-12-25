@@ -287,9 +287,9 @@
 }
 
 .rail-btn--active {
-  background: rgba(203, 166, 247, 0.13);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
   color: var(--accent);
-  box-shadow: 0 0 18px rgba(203, 166, 247, 0.16);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 /* Accent indicator bar hugging the rail edge next to the active icon */
@@ -303,7 +303,7 @@
   border-radius: 3px;
   transform: translateY(-50%);
   background: linear-gradient(180deg, var(--accent), var(--blue));
-  box-shadow: 0 0 8px rgba(203, 166, 247, 0.5);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .rail-btn--settings {
@@ -393,7 +393,7 @@
 
 .panel-handle:hover,
 .panel-handle--dragging {
-  background: rgba(203, 166, 247, 0.4);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 /* --- Tab bar --- */
@@ -609,7 +609,7 @@
 
 .firstrun-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(203, 166, 247, 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .firstrun-button {
@@ -625,7 +625,7 @@
 
 .firstrun-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(203, 166, 247, 0.3);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .firstrun-button:disabled {
@@ -823,8 +823,8 @@
 }
 
 .calendar-day--today {
-  border-color: rgba(203, 166, 247, 0.6);
-  background: rgba(203, 166, 247, 0.1);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
   font-weight: 700;
 }
@@ -851,7 +851,7 @@
 }
 
 .calendar-today-btn:hover {
-  background: rgba(203, 166, 247, 0.2);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* --- Status bar additions --- */

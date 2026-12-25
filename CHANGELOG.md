@@ -6,6 +6,11 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 ## [Unreleased]
 
 ### Added
+- Accent colour in Settings > Appearance: Mauve, Lavender, Blue, Teal, Green, Peach or Pink.
+  Links, tags, highlights, glows and buttons all follow it, and the app fades from one
+  colour to the next.
+- Line spacing in Settings > Appearance: Compact, Normal or Relaxed, for the editor and the
+  preview alike.
 - Trash in the app: deleting a note, a selection or a folder now moves it to the vault's
   Trash ("You can restore it for 30 days"). The Trash entry at the bottom of the sidebar shows
   how many notes are in it and opens a list with when each was deleted and when it goes for

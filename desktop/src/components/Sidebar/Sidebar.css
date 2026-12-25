@@ -327,7 +327,7 @@
 }
 
 .sidebar-filter-banner button:hover {
-  background: rgba(203, 166, 247, 0.2);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* --- Tree --- */
@@ -582,7 +582,7 @@
 }
 
 .sidebar-chip--active {
-  border-color: rgba(203, 166, 247, 0.55);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--accent-bg-strong);
   color: var(--accent);
 }

@@ -63,6 +63,8 @@ export function AuthBackground({ still = false }: { still?: boolean }) {
       });
     };
 
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#cba6f7";
+
     const resize = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
@@ -121,12 +123,14 @@ export function AuthBackground({ still = false }: { still?: boolean }) {
           const dy = dy0[i] - dy0[j];
           const d = Math.hypot(dx, dy);
           if (d < LINK_DIST) {
-            ctx.strokeStyle = `rgba(203, 166, 247, ${(1 - d / LINK_DIST) * 0.2})`;
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = (1 - d / LINK_DIST) * 0.2;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(dx0[i], dy0[i]);
             ctx.lineTo(dx0[j], dy0[j]);
             ctx.stroke();
+            ctx.globalAlpha = 1;
           }
         }
         // Link to the cursor.
@@ -149,10 +153,12 @@ export function AuthBackground({ still = false }: { still?: boolean }) {
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         const twinkle = 0.55 + 0.45 * Math.sin(t * 1.6 + node.phase);
-        ctx.fillStyle = `rgba(203, 166, 247, ${(0.35 + node.depth * 0.45) * twinkle})`;
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = (0.35 + node.depth * 0.45) * twinkle;
         ctx.beginPath();
         ctx.arc(dx0[i], dy0[i], node.r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = 1;
       }
 
       if (!still) raf = requestAnimationFrame(step);

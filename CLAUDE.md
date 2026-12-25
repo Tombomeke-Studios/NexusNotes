@@ -227,6 +227,7 @@ it is what it exists for:
 | `src/lib/prefs.ts` | Persisted workspace preferences (panels, view mode, font size) |
 | `src/lib/stats.ts` | Word count, reading time, cursor position, relative time |
 | `src/lib/motion.ts` | Reduced motion, single source of truth: resolves the OS `prefers-reduced-motion` + the Motion setting (System/Reduced/Full) and applies it to CSS (`data-rm` on `<html>`) and framer-motion (`skipAnimations`) |
+| `src/lib/appearance.ts` + `src/components/Settings/AccentPicker.tsx` | Accent colours (#618) and line spacing (#617): the choices, put on `<html>` as `data-accent` / `data-leading`; the values live in index.css. Mix every accent tint with `color-mix(in srgb, var(--accent) N%, transparent)`, never a hard-coded rgba |
 | `src/lib/motion-tokens.ts` | Shared motion tokens: springs (`snappy`/`smooth`/`bounce`), 120-320 ms durations, exit = 65% of entry, overlay enter/exit presets (mirrored by the `--duration-*`/`--easing-*` CSS tokens) |
 | `src/components/Sidebar/VaultLockIcon.tsx` | Encrypted-vault lock in the sidebar header: open shackle while unlocked, swings shut and wobbles on each lock/unlock; `VaultLockButton` makes it lock the vault (or ask for the passphrase while locked, #545) |
 | `src/components/motion/OverlayMotion.tsx` | Enter/exit wrapper for anything floating above the workspace: applies an `overlayMotion` preset and stops catching the pointer while it animates out (render it under `AnimatePresence` with a key) |

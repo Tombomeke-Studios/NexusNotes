@@ -865,7 +865,7 @@ This entry is retained so that existing issue references remain valid.
 - [ ] Add a writing statistics dashboard showing words written today, this week, and this month with a streak counter
 - [ ] Add a configurable daily word count goal with a progress indicator in the status bar
 - [ ] Add a custom font selector per vault (Google Fonts and system fonts)
-- [ ] Add line spacing presets: compact, normal, and relaxed
+- [x] Add line spacing presets: compact, normal, and relaxed (#617)
 - [ ] Write tests for word count calculation and streak logic
 
 ---
@@ -883,7 +883,7 @@ This entry is retained so that existing issue references remain valid.
 
 ## `feature/themes-and-customization` - Themes and visual customisation (#236)
 
-- [ ] Add an accent colour picker in settings applied to links, graph nodes, tag pills, and focus borders via a CSS variable
+- [x] Add an accent colour picker in settings applied to links, tag pills, and focus borders via a CSS variable (#618)
 - [ ] Add a font size slider in settings (12 to 20 px) remembered per vault
 - [ ] Add a UI density toggle: compact, comfortable, or spacious
 - [ ] Support a `custom.css` file in the vault root that is automatically loaded and applied on top of the base theme

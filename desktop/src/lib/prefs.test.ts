@@ -99,3 +99,12 @@ describe("periodic note templates (#240)", () => {
     expect(loaded.monthlyTemplate).toContain("#monthly");
   });
 });
+
+describe("appearance (#617, #618)", () => {
+  it("keeps a known accent and line spacing, and falls back on anything else", () => {
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ accent: "teal", lineSpacing: "relaxed" }));
+    expect(loadPrefs()).toMatchObject({ accent: "teal", lineSpacing: "relaxed" });
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ accent: "url(x)", lineSpacing: 3 }));
+    expect(loadPrefs()).toMatchObject({ accent: "mauve", lineSpacing: "normal" });
+  });
+});

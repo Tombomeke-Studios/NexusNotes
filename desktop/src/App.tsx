@@ -110,6 +110,7 @@ import type { RailView } from "./components/Workspace/Rail";
 import { relativeTimeLabel } from "./lib/stats";
 import { isTauriWindow } from "./lib/platform";
 import { useReducedMotion } from "./lib/motion";
+import { useAppearance } from "./lib/appearance";
 import { currentAuthAction, clearAuthActionUrl } from "./lib/authAction";
 import type { User, Vault, Note } from "./lib/types";
 import { attachmentBlockReason } from "./lib/attachmentPolicy";
@@ -182,6 +183,7 @@ export default function App() {
   // Single source of truth for reduced motion (OS + in-app setting); applied to
   // <html> so it also covers the auth screen and portalled overlays.
   const { reduced: reducedMotion, osReduced: osReducedMotion } = useReducedMotion(prefs.motion);
+  useAppearance(prefs.accent, prefs.lineSpacing);
   const [dragging, setDragging] = useState<{ type: "left" | "right"; startX: number; startW: number } | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1 });

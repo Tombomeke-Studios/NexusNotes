@@ -39,3 +39,9 @@ describe("ConsentBanner (#289)", () => {
     expect(screen.getByRole("checkbox", { name: /Analytics/ })).toBeTruthy();
   });
 });
+
+it("is placed in the window, not inside the card that shows it (#623)", () => {
+  const { container } = render(<ConsentBanner />);
+  expect(container).toBeEmptyDOMElement();
+  expect(screen.getByRole("region", { name: "Cookies and storage" }).parentElement).toBe(document.body);
+});

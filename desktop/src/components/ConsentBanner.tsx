@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { consentDecided, loadConsent, saveConsent } from "../lib/consent";
 import "./ConsentBanner.css";
 
@@ -35,7 +36,9 @@ export function ConsentBanner() {
     setDetails(false);
   };
 
-  return (
+  // On <body>: the sign-in card has a backdrop filter, which would make the
+  // card, not the window, the frame a fixed element is placed in (#623).
+  return createPortal(
     <section className="consent" role="region" aria-label="Cookies and storage">
       <p className="consent-text">
         NexusNotes sets no cookies and stores only what it needs to work in your browser, with no
@@ -80,6 +83,7 @@ export function ConsentBanner() {
           </>
         )}
       </div>
-    </section>
+    </section>,
+    document.body,
   );
 }

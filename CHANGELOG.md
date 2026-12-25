@@ -169,6 +169,8 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   running, and restarts the bundled one if it exits.
 
 ### Fixed
+- The folder filter lists every top-level folder and finds the notes in it, and the Info tab
+  shows the folder of a note instead of "Vault root".
 - The storage notice no longer covers the links on the sign-in card.
 - Tasks with a link or bold text wrap as one paragraph instead of falling apart in columns.
 - Callout titles are shown as you typed them, no longer with Every Word Capitalised.

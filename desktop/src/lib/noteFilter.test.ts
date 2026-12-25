@@ -18,21 +18,21 @@ function note(overrides: Partial<Note>): Note {
 
 describe("folderOf", () => {
   it("returns the top-level folder from a path", () => {
-    expect(folderOf("Papers/attention.md")).toBe("Papers");
-    expect(folderOf("Daily/2026/07.md")).toBe("Daily");
+    expect(folderOf("Papers")).toBe("Papers");
+    expect(folderOf("Daily/2026")).toBe("Daily");
   });
 
   it("returns null for root-level notes", () => {
     expect(folderOf("")).toBeNull();
-    expect(folderOf("note.md")).toBeNull();
+    expect(folderOf("/")).toBeNull();
   });
 });
 
 describe("filterNotes", () => {
   const notes = [
-    note({ id: "a", path: "Papers/a.md", content: "#research stuff" }),
-    note({ id: "b", path: "b.md", content: "#ideas" }),
-    note({ id: "c", path: "Papers/c.md", content: "plain" }),
+    note({ id: "a", path: "Papers", content: "#research stuff" }),
+    note({ id: "b", path: "", content: "#ideas" }),
+    note({ id: "c", path: "Papers/2026", content: "plain" }),
   ];
 
   it("passes everything with no filters", () => {

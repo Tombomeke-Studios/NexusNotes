@@ -6,7 +6,6 @@ import { parseOutline } from "../../lib/outline";
 import { buildBacklinkCards } from "../../lib/backlinks";
 import { extractTags } from "../../lib/tags";
 import { wordCount, readingTimeMinutes } from "../../lib/stats";
-import { folderOf } from "../../lib/noteFilter";
 import { buildGraphData, localGraph } from "../../lib/wikilinks";
 import { GraphView } from "../Graph";
 import { AttachmentsTab } from "./AttachmentsTab";
@@ -221,7 +220,7 @@ export function RightPanel({
           <div className="info-table">
             <div className="info-row">
               <span>Folder</span>
-              <span>{note ? folderOf(note.path) ?? "Vault root" : "—"}</span>
+              <span>{note ? note.path || "Vault root" : "—"}</span>
             </div>
             <div className="info-row">
               <span>Created</span>

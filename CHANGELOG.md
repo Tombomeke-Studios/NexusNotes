@@ -6,6 +6,8 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 ## [Unreleased]
 
 ### Added
+- Start page when no note is open: a greeting, cards to continue in your latest notes, and the
+  quick actions with their shortcuts.
 - The outline marks the section you are reading; the marker glides along as you scroll.
 - Ticking a task draws the checkmark and strikes the text through.
 - Callouts show an icon for their type (note, tip, success, warning, error).

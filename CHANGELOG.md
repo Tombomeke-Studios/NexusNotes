@@ -6,6 +6,7 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 ## [Unreleased]
 
 ### Added
+- Ticking a task draws the checkmark and strikes the text through.
 - Callouts show an icon for their type (note, tip, success, warning, error).
 - Accent colour in Settings > Appearance: Mauve, Lavender, Blue, Teal, Green, Peach or Pink.
   Links, tags, highlights, glows and buttons all follow it, and the app fades from one
@@ -168,6 +169,7 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   running, and restarts the bundled one if it exits.
 
 ### Fixed
+- Tasks with a link or bold text wrap as one paragraph instead of falling apart in columns.
 - Callout titles are shown as you typed them, no longer with Every Word Capitalised.
 - Graph folders no longer share or nearly share a colour (such as Examples and Daily): each
   folder of a vault gets its own from a colour-blind-safe palette, the same in the full graph,

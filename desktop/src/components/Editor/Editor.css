@@ -415,10 +415,17 @@
 
 .markdown-body li:has(> input[type="checkbox"]) {
   list-style: none;
+  position: relative;
   margin-left: -1.6em;
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  padding-left: 25px;
+}
+
+/* Out of the flow, so the text beside it wraps as one paragraph: as a flex row
+   every link and bold word became a column of its own (#621). */
+.markdown-body li > .task-checkbox {
+  position: absolute;
+  left: 0;
+  top: calc((var(--leading) * 1em - 16px) / 2);
 }
 
 .markdown-body li:has(> input[type="checkbox"]:checked) {
@@ -430,7 +437,6 @@
   appearance: none;
   width: 16px;
   height: 16px;
-  margin-top: 4px;
   border-radius: 5px;
   cursor: pointer;
   flex-shrink: 0;
@@ -457,6 +463,38 @@
   border: solid var(--bg-crust);
   border-width: 0 1.8px 1.8px 0;
   transform: rotate(45deg);
+}
+
+.task-checkbox:hover {
+  border-color: var(--accent);
+}
+
+/* Ticking a task (#621). The editor sets --draw only on the box that was just
+   clicked, so opening a note never plays this. */
+.task-checkbox--draw {
+  animation: taskPop var(--duration-bounce) var(--easing-bounce), taskRing 480ms ease-out;
+}
+.task-checkbox--draw::after {
+  animation: taskCheck 220ms var(--easing-spring) 60ms both;
+}
+.markdown-body li:has(> .task-checkbox--draw) {
+  animation: taskStrike 420ms ease-out;
+}
+
+@keyframes taskPop { from { transform: scale(0.7); } to { transform: scale(1); } }
+@keyframes taskRing {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+  to { box-shadow: 0 0 0 9px transparent; }
+}
+/* The tick is a rotated corner: reveal its short leg first, then the long one. */
+@keyframes taskCheck {
+  0% { clip-path: inset(calc(100% - 2px) 100% 0 0); }
+  35% { clip-path: inset(calc(100% - 2px) 0 0 0); }
+  100% { clip-path: inset(0); }
+}
+@keyframes taskStrike {
+  from { color: var(--text-primary); text-decoration-color: transparent; }
+  60% { text-decoration-color: var(--accent); }
 }
 
 /* --- Tag pills in preview --- */

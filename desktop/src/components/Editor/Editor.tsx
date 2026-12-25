@@ -4,7 +4,7 @@ import { LinkPreview } from "./LinkPreview";
 import { FindBar, type FindRequest } from "./FindBar";
 import { LinkSuggest } from "./LinkSuggest";
 import { markMatches, type Match } from "../../lib/findReplace";
-import { useState, useRef, useEffect, useCallback, useMemo, Fragment } from "react";
+import { useState, useRef, useEffect, useCallback, useLayoutEffect, useMemo, Fragment } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import hljs from "highlight.js/lib/core";
@@ -436,6 +436,7 @@ export function Editor({
     };
   }, [splitDragging, onSplitPctChange]);
 
+  const tickedTask = useRef<number | null>(null);
   const handleTaskToggle = useCallback(
     (target: HTMLInputElement) => {
       const preview = previewRef.current;
@@ -444,10 +445,24 @@ export function Editor({
       const idx = boxes.indexOf(target);
       if (idx < 0) return;
       const next = toggleTask(contentRef.current, idx);
-      if (next !== contentRef.current) handleChange(next);
+      if (next === contentRef.current) return;
+      tickedTask.current = target.checked ? idx : null;
+      handleChange(next);
     },
     [handleChange],
   );
+
+  // Animate the box that was just ticked (#621). The preview may have replaced
+  // the element by now, so find it again by its place in the note.
+  useLayoutEffect(() => {
+    const idx = tickedTask.current;
+    if (idx === null) return;
+    tickedTask.current = null;
+    const box = previewRef.current?.querySelectorAll('input[type="checkbox"]')[idx];
+    if (!box) return;
+    box.classList.add("task-checkbox--draw");
+    setTimeout(() => box.classList.remove("task-checkbox--draw"), 600);
+  });
 
   const renderCheckbox = useCallback(
     (props: React.InputHTMLAttributes<HTMLInputElement>) => {

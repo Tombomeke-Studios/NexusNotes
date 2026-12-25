@@ -202,6 +202,7 @@ it is what it exists for:
 | `src/components/Editor/FindBar.tsx` + `src/lib/findReplace.ts` | Find and replace in the open note (#547): Ctrl+F bar (count, Enter/Shift+Enter, match case, whole word), matches marked in the highlight layer; Replace / Replace all edit the textarea with `execCommand("insertText")` (`src/lib/textareaEdit.ts`, shared) so Ctrl+Z undoes them and autosave sees them |
 | `src/components/Editor/LinkSuggest.tsx` + `src/lib/linkSuggest.ts` | [[link]] autocomplete (#548): typing `[[` opens a listbox at the caret with ranked note titles (exact > prefix > fuzzy, folder hint) or, after `Title#`, that note's headings; inserts via `lib/textareaEdit.ts` (undoable); in-memory notes only, so e2ee vaults never ask the server |
 | `src/components/Sidebar/` | Left panel: file tree, filters, tag chips, in-vault search |
+| `src/lib/activeHeading.ts` | Which heading the preview is scrolled to; drives the outline marker (#620) |
 | `src/components/RightPanel/` | Right panel: outline, backlinks, local graph, Files (attachments, #238), note info |
 | `src/components/Search/Snippet.tsx` + `src/lib/snippet.ts` | Renders search snippets as text with `<em>` highlights (snippets are raw note text; never render them as HTML) |
 | `src/components/Skeleton.tsx` | Loading placeholders (#434-#437): file tree rows, note lines, graph nodes; the shared CSS-only `.skeleton` shimmer lives in index.css |

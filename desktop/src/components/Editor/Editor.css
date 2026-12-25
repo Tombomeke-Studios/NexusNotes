@@ -318,6 +318,7 @@
 /* Callout blocks (#223): `> [!NOTE] Title` rendered by lib/remarkCallouts. */
 .markdown-body .callout {
   --callout-color: var(--accent);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h10M3 8h10M3 11h6'/%3E%3C/svg%3E");
   position: relative;
   border: 1px solid var(--border-inner);
   border-left: 3px solid transparent;
@@ -360,8 +361,23 @@
   font-weight: 600;
   color: var(--callout-color);
   margin: 0 0 0.35em;
-  text-transform: capitalize;
-  letter-spacing: 0.01em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* One icon per type (#622), masked so it takes the callout's colour. */
+.markdown-body .callout-title::before {
+  content: "";
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 1.15em;
+  height: 1.15em;
+  margin-top: calc((var(--leading) * 1em - 1.15em) / 2);
+  background: currentColor;
+  -webkit-mask: var(--callout-icon) center / contain no-repeat;
+  mask: var(--callout-icon) center / contain no-repeat;
+  animation: popIn var(--duration-slow) var(--easing-spring) both;
 }
 
 .markdown-body .callout > :not(.callout-title):last-child {
@@ -370,14 +386,15 @@
 
 /* Type accents; unknown types fall back to the accent colour above. */
 .markdown-body .callout-note,
-.markdown-body .callout-info { --callout-color: var(--blue); }
+.markdown-body .callout-info { --callout-color: var(--blue); --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M8 7.4v3.4M8 5.1v.1'/%3E%3C/svg%3E"); }
 .markdown-body .callout-tip,
-.markdown-body .callout-success { --callout-color: #a6e3a1; }
+.markdown-body .callout-success { --callout-color: var(--success); --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M5.4 8.2l1.8 1.8 3.4-3.7'/%3E%3C/svg%3E"); }
+.markdown-body .callout-tip { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.9 11.2a4.3 4.3 0 1 1 4.2 0v1.1H5.9zM6.6 14.3h2.8'/%3E%3C/svg%3E"); }
 .markdown-body .callout-warning,
-.markdown-body .callout-caution { --callout-color: var(--warning); }
+.markdown-body .callout-caution { --callout-color: var(--warning); --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.2l6.2 11H1.8zM8 6.6v2.9M8 11.4v.1'/%3E%3C/svg%3E"); }
 .markdown-body .callout-danger,
 .markdown-body .callout-error,
-.markdown-body .callout-bug { --callout-color: var(--pink); }
+.markdown-body .callout-bug { --callout-color: var(--error); --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 2h5L14 5.5v5L10.5 14h-5L2 10.5v-5zM6.2 6.2l3.6 3.6M9.8 6.2L6.2 9.8'/%3E%3C/svg%3E"); }
 
 .markdown-body a {
   color: var(--blue);

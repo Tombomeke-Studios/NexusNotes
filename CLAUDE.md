@@ -197,13 +197,23 @@ it is what it exists for:
 | `src/App.tsx` | Root component, workspace layout, keyboard shortcuts |
 | `src/components/Auth.tsx` + `AuthBackground.tsx` | Login/signup screen; animated mouse-reactive node-graph background |
 | `src/components/Workspace/` | Shell chrome: top bar (breadcrumb, window controls), activity rail, panel styles |
+| `src/components/Workspace/StartPage.tsx` + `src/lib/startPage.ts` | Start page while no note is open (#619): greeting, cards for the notes to continue in, quick actions |
+| `src/components/Editor/AttachmentImage.tsx` + `src/lib/imageEmbed.ts` | Images in the preview: placeholder, resize by the edge, caption (#628). Syntax `![[file\|caption\|width]]`; `imageEmbed.ts` is the only parser/writer, and `remarkImageEmbeds.ts` passes the embed's place in the text along so the right one is rewritten |
+| `src/components/Editor/ImageViewer.tsx` + `src/lib/imageZoom.ts` | Full-size image viewer (#627): grows out of the image, zoom and pan maths kept pure in `imageZoom.ts` |
+| `src/components/Editor/ImageMenu.tsx` | Images button in the note's title bar (#626): insert images, add/change/remove the cover |
+| `src/components/NoteCover.tsx` + `src/lib/noteCover.ts` | Cover photo (#629): `cover: "[[file]]"` in the front matter, shown above the note and on start page cards; `hideFrontmatter` blanks properties in the preview without moving text offsets |
+| `src/lib/useAttachmentUrl.ts` | Object URL of an attachment by id, loaded once and revoked after use (images and covers) |
 | `src/components/Workspace/WindowControls.tsx` | Native minimize/maximize/close controls (reused by top bar + login screen) |
 | `src/components/Editor/` | Markdown editor with live preview; `LinkPreview.tsx` + `src/lib/linkPreview.ts` show a [[link]]'s target on hover (#425) |
+| `src/lib/outline.ts` + `src/lib/headingJump.ts` | Headings of a note (`parseOutline`, `findHeading`) and going to one (#558, #610): the outline panel, `[[Note#Section]]` and `[[#Section]]` links all send a `HeadingRequest` to the editor, which scrolls the reading pane and puts the caret on the heading's line in the source pane (`lib/textareaMeasure.ts` measures where a line sits) |
 | `src/components/Editor/FindBar.tsx` + `src/lib/findReplace.ts` | Find and replace in the open note (#547): Ctrl+F bar (count, Enter/Shift+Enter, match case, whole word), matches marked in the highlight layer; Replace / Replace all edit the textarea with `execCommand("insertText")` (`src/lib/textareaEdit.ts`, shared) so Ctrl+Z undoes them and autosave sees them |
 | `src/components/Editor/LinkSuggest.tsx` + `src/lib/linkSuggest.ts` | [[link]] autocomplete (#548): typing `[[` opens a listbox at the caret with ranked note titles (exact > prefix > fuzzy, folder hint) or, after `Title#`, that note's headings; inserts via `lib/textareaEdit.ts` (undoable); in-memory notes only, so e2ee vaults never ask the server |
+| `src/lib/editorKeys.ts` | Editor basics (#571), pure: the edit a key makes in the source pane (Enter continues a list/task/quote, Tab / Shift+Tab indent, Ctrl+B, Ctrl+I, Ctrl+K); `Editor.tsx` applies it through `lib/textareaEdit.ts` so Ctrl+Z undoes it. Tab moves the focus only right after Esc. The editor claims Ctrl+B for bold (`preventDefault`); App's sidebar toggle skips a claimed Ctrl+B and always answers Ctrl+Shift+B |
 | `src/components/Sidebar/` | Left panel: file tree, filters, tag chips, in-vault search |
+| `src/lib/activeHeading.ts` | Which heading the preview is scrolled to; drives the outline marker (#620) |
 | `src/components/RightPanel/` | Right panel: outline, backlinks, local graph, Files (attachments, #238), note info |
 | `src/components/Search/Snippet.tsx` + `src/lib/snippet.ts` | Renders search snippets as text with `<em>` highlights (snippets are raw note text; never render them as HTML) |
+| `src/components/Editor/CodeBlock.tsx` | A fenced code block in the reading view: language label and a Copy button (#615) shown on hover or keyboard focus |
 | `src/components/Skeleton.tsx` | Loading placeholders (#434-#437): file tree rows, note lines, graph nodes; the shared CSS-only `.skeleton` shimmer lives in index.css |
 | `src/lib/toast.ts` + `src/components/Toaster.tsx` | Toast notifications (#429): call `toast(message, { kind, key, action })` from anywhere (an optional `action` adds one button, e.g. "Open"); the Toaster (mounted once in App) slides them in bottom-right, auto-dismisses (paused on hover/focus) |
 | `src/lib/shortcuts.ts` + `src/components/Help/ShortcutsDialog.tsx` | All keyboard shortcuts in one grouped list (keep in step with App.tsx's handlers) and the `?` reference dialog (#452) |
@@ -227,10 +237,12 @@ it is what it exists for:
 | `src/lib/prefs.ts` | Persisted workspace preferences (panels, view mode, font size) |
 | `src/lib/stats.ts` | Word count, reading time, cursor position, relative time |
 | `src/lib/motion.ts` | Reduced motion, single source of truth: resolves the OS `prefers-reduced-motion` + the Motion setting (System/Reduced/Full) and applies it to CSS (`data-rm` on `<html>`) and framer-motion (`skipAnimations`) |
+| `src/lib/appearance.ts` + `src/components/Settings/AccentPicker.tsx` | Accent colours (#618) and line spacing (#617): the choices, put on `<html>` as `data-accent` / `data-leading`; the values live in index.css. Mix every accent tint with `color-mix(in srgb, var(--accent) N%, transparent)`, never a hard-coded rgba |
 | `src/lib/motion-tokens.ts` | Shared motion tokens: springs (`snappy`/`smooth`/`bounce`), 120-320 ms durations, exit = 65% of entry, overlay enter/exit presets (mirrored by the `--duration-*`/`--easing-*` CSS tokens) |
 | `src/components/Sidebar/VaultLockIcon.tsx` | Encrypted-vault lock in the sidebar header: open shackle while unlocked, swings shut and wobbles on each lock/unlock; `VaultLockButton` makes it lock the vault (or ask for the passphrase while locked, #545) |
 | `src/components/motion/OverlayMotion.tsx` | Enter/exit wrapper for anything floating above the workspace: applies an `overlayMotion` preset and stops catching the pointer while it animates out (render it under `AnimatePresence` with a key) |
-| `src/lib/platform.ts` | Runtime environment check (`isTauriWindow`); `blockBrowserFind` (called from `main.tsx`) keeps Ctrl+F/F3 from opening the webview's own find bar in the packaged app |
+| `src/lib/platform.ts` + `src/components/LegalLink.tsx` | Runtime environment check (`isTauriWindow`); `blockBrowserFind` (called from `main.tsx`) keeps Ctrl+F/F3 from opening the webview's own find bar in the packaged app; `openBundledPage` opens a bundled policy page (only `/legal/<name>.html`, see `legalPagePath`) through the native `open_policy_page` command in the packaged app, a tab in a browser; `LegalLink` is the link component for those pages |
+| `src-tauri/src/policy.rs` | `open_policy_page` command: fixed list of bundled policy pages, opens/focuses a capability-less `legal-<name>` window that cannot navigate away from those pages |
 | `src/lib/folders.ts` | Per-vault empty-folder persistence (localStorage) for the file tree; sealed under the vault key for e2ee vaults (`openFolders` on unlock, `forgetFolders` on lock) |
 | `src/lib/recent.ts` | Per-vault recently-opened notes (localStorage) for the sidebar Recent section |
 | `src/lib/stars.ts` | Starred-notes helpers: `migrateLegacyPins` moves legacy localStorage pins to server-side stars, dropping a pin only once the server took (or permanently rejected) it |

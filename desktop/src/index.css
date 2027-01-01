@@ -47,14 +47,14 @@
   --graph-folder-10: #9c755f;
   --graph-root: #6c7086;
   --accent-hover: #b4befe;
-  --accent-glow: rgba(203, 166, 247, 0.15);
-  --accent-border: rgba(203, 166, 247, 0.25);
-  --accent-bg: rgba(203, 166, 247, 0.08);
-  --accent-bg-strong: rgba(203, 166, 247, 0.12);
+  --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 25%, transparent);
+  --accent-bg: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-bg-strong: color-mix(in srgb, var(--accent) 12%, transparent);
   /* Text selection and scrollbars wear the accent too. */
-  --selection-bg: rgba(203, 166, 247, 0.32);
-  --scrollbar-thumb: rgba(203, 166, 247, 0.16);
-  --scrollbar-thumb-hover: rgba(203, 166, 247, 0.42);
+  --selection-bg: color-mix(in srgb, var(--accent) 32%, transparent);
+  --scrollbar-thumb: color-mix(in srgb, var(--accent) 16%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 42%, transparent);
 
   --blue: #89b4fa;
   --pink: #f5c2e7;
@@ -80,7 +80,7 @@
   --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   /* Hover lift for buttons: neutral, and an accent glow for primary ones. */
   --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --shadow-lift-accent: 0 8px 22px rgba(203, 166, 247, 0.3);
+  --shadow-lift-accent: 0 8px 22px color-mix(in srgb, var(--accent) 30%, transparent);
 
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -101,6 +101,8 @@
   --duration-bounce: 320ms;
   --easing-bounce: linear(0, 0.065, 0.219, 0.415, 0.623, 0.807, 0.956, 1.066, 1.132, 1.162, 1.164, 1.146, 1.117, 1.082, 1.049, 1.021, 0.999, 0.984, 0.975, 0.972, 0.974, 0.978, 0.983, 0.989, 1);
 
+  --leading: 1.75;
+
   --transition-snappy: var(--duration-fast) var(--easing-spring);
   --transition-smooth: var(--duration-slow) var(--easing-spring);
   --transition-fast: var(--transition-snappy);
@@ -108,10 +110,32 @@
   --transition-slow: var(--transition-smooth);
 }
 
+/* Accent themes (#618). Every accent tint in the app is mixed from these two, so
+   a theme is one pair. Registering them as colours lets <html> fade from one
+   accent to the next. The names and swatches live in src/lib/appearance.ts;
+   appearance.test.ts keeps both lists equal and the contrast readable. */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #cba6f7; }
+@property --accent-hover { syntax: "<color>"; inherits: true; initial-value: #b4befe; }
+
+[data-accent="lavender"] { --accent: #b4befe; --accent-hover: #cdd4ff; }
+[data-accent="blue"] { --accent: #89b4fa; --accent-hover: #abcaff; }
+[data-accent="teal"] { --accent: #94e2d5; --accent-hover: #b5eee4; }
+[data-accent="green"] { --accent: #a6e3a1; --accent-hover: #c3efbf; }
+[data-accent="peach"] { --accent: #fab387; --accent-hover: #fccba9; }
+[data-accent="pink"] { --accent: #f5c2e7; --accent-hover: #fad9f2; }
+
+/* Line spacing of the source and the preview (#617). */
+[data-leading="compact"] { --leading: 1.5; }
+[data-leading="relaxed"] { --leading: 2.05; }
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html {
+  transition: --accent var(--duration-slow) ease, --accent-hover var(--duration-slow) ease;
 }
 
 html, body, #root {
@@ -327,7 +351,7 @@ input, textarea {
 
 input:focus, textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(203, 166, 247, 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 /* --- Status Bar --- */
@@ -430,7 +454,7 @@ input:focus, textarea:focus {
 }
 
 .status-tag:hover {
-  background: rgba(203, 166, 247, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   border-color: var(--accent);
 }
 
@@ -504,7 +528,7 @@ input:focus, textarea:focus {
   height: 40vw;
   left: 2%;
   top: 6%;
-  background: radial-gradient(circle, rgba(203, 166, 247, 0.30), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 68%);
   animation: authDriftA 20s ease-in-out infinite;
 }
 
@@ -536,7 +560,7 @@ input:focus, textarea:focus {
   height: 440px;
   margin: -220px 0 0 -220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(203, 166, 247, 0.16), transparent 65%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%);
   transform: translate(var(--mx, 50vw), var(--my, 45vh));
   transition: transform 0.18s ease-out;
   will-change: transform;
@@ -600,7 +624,7 @@ input:focus, textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 32px rgba(203, 166, 247, 0.28);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 28%, transparent);
   animation: popIn 0.5s var(--easing-spring) 0.12s both;
 }
 
@@ -649,12 +673,12 @@ input:focus, textarea:focus {
   font-weight: 600;
   border-radius: var(--radius-md);
   transition: all 0.18s var(--easing-spring);
-  box-shadow: 0 6px 18px rgba(203, 166, 247, 0.22);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .auth-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(203, 166, 247, 0.3);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .auth-button:active { transform: translateY(1px); }
@@ -871,7 +895,7 @@ input:focus, textarea:focus {
 }
 :is(.preview-tag, .info-tag, .global-search-tag):hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(203, 166, 247, 0.18);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 :is(.preview-tag, .info-tag, .global-search-tag):active {
   transform: scale(0.9);
@@ -1062,4 +1086,16 @@ input:focus, textarea:focus {
 .auth-legal a:hover,
 .auth-legal button:hover {
   color: var(--accent);
+}
+
+/* Links to the bundled policy pages: the accent colour instead of the browser's default blue. */
+.legal-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.legal-link:hover {
+  color: var(--text-primary);
 }

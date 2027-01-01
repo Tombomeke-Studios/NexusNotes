@@ -1,5 +1,6 @@
 import { DEFAULT_MONTHLY_TEMPLATE, DEFAULT_WEEKLY_TEMPLATE } from "./periodic";
 import { DEFAULT_DAILY_TEMPLATE } from "./templates";
+import { ACCENTS, LINE_SPACINGS, type AccentId, type LineSpacing } from "./appearance";
 import { MOTION_PREFERENCES, type MotionPreference } from "./motion";
 
 export type ViewMode = "edit" | "split" | "preview";
@@ -11,9 +12,15 @@ export type AutoLockMinutes = (typeof AUTO_LOCK_CHOICES)[number];
 
 export interface WorkspacePrefs {
   fontSize: number;
+  /** Accent colour of the whole app (#618). */
+  accent: AccentId;
+  /** Line spacing of the editor and the preview (#617). */
+  lineSpacing: LineSpacing;
   /** Reduced motion: follow the OS, always reduce, or keep full motion (lib/motion.ts). */
   motion: MotionPreference;
   showStatusBar: boolean;
+  /** Underline misspelled words in the source pane (#572); off by default, Markdown trips it. */
+  spellCheck: boolean;
   viewMode: ViewMode;
   leftOpen: boolean;
   rightOpen: boolean;
@@ -37,8 +44,11 @@ export const PREFS_STORAGE_KEY = "nexus_workspace_prefs";
 
 export const DEFAULT_PREFS: WorkspacePrefs = {
   fontSize: 14,
+  accent: "mauve",
+  lineSpacing: "normal",
   motion: "system",
   showStatusBar: true,
+  spellCheck: false,
   viewMode: "split",
   leftOpen: true,
   rightOpen: true,
@@ -77,7 +87,7 @@ function sanitize(raw: Partial<WorkspacePrefs> & { reduceMotion?: unknown }): Wo
       prefs[key] = clamp(v, min, max);
     }
   }
-  for (const key of ["showStatusBar", "leftOpen", "rightOpen", "graphCurved", "graphArrows"] as const) {
+  for (const key of ["showStatusBar", "spellCheck", "leftOpen", "rightOpen", "graphCurved", "graphArrows"] as const) {
     const v = raw[key];
     if (typeof v === "boolean") prefs[key] = v;
   }
@@ -90,6 +100,8 @@ function sanitize(raw: Partial<WorkspacePrefs> & { reduceMotion?: unknown }): Wo
   if (AUTO_LOCK_CHOICES.includes(raw.autoLockMinutes as AutoLockMinutes)) {
     prefs.autoLockMinutes = raw.autoLockMinutes as AutoLockMinutes;
   }
+  if (ACCENTS.some((a) => a.id === raw.accent)) prefs.accent = raw.accent as AccentId;
+  if (LINE_SPACINGS.includes(raw.lineSpacing as LineSpacing)) prefs.lineSpacing = raw.lineSpacing as LineSpacing;
   if (VIEW_MODES.includes(raw.viewMode as ViewMode)) prefs.viewMode = raw.viewMode as ViewMode;
   if (RIGHT_TABS.includes(raw.rightTab as RightTab)) prefs.rightTab = raw.rightTab as RightTab;
   for (const key of ["dailyTemplate", "weeklyTemplate", "monthlyTemplate"] as const) {

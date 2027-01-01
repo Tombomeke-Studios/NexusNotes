@@ -6,9 +6,9 @@ export type SortBy = "updated" | "title";
 /** Sentinel folder value meaning "notes at the vault root only". */
 export const ROOT_FOLDER = "__root";
 
+/** Top-level folder of a note; `path` is the folder it lives in, "" for the vault root (see tree.ts). */
 export function folderOf(path: string): string | null {
-  const parts = path.split("/").filter(Boolean);
-  return parts.length > 1 ? parts[0] : null;
+  return path.split("/").filter(Boolean)[0] ?? null;
 }
 
 export function filterNotes(

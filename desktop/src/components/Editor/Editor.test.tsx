@@ -30,8 +30,35 @@ function setup() {
   const view = render(<Editor {...props} />);
   const textarea = () => view.container.querySelector(".editor-textarea") as HTMLTextAreaElement;
   const rerender = (extra: Partial<ComponentProps<typeof Editor>>) => view.rerender(<Editor {...props} {...extra} />);
-  return { onSave, onLiveChange, textarea, rerender };
+  return { onSave, onLiveChange, textarea, rerender, unmount: view.unmount };
 }
+
+describe("Editor — saving after the note changed (#631)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("says which note the text was typed in", () => {
+    const { textarea, onSave } = setup();
+    fireEvent.change(textarea(), { target: { value: "edited" } });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onSave).toHaveBeenCalledExactlyOnceWith("edited", "n1");
+  });
+
+  it("saves at once when it leaves the screen, and not again later", () => {
+    const { textarea, onSave, unmount } = setup();
+    fireEvent.change(textarea(), { target: { value: "edited" } });
+    unmount();
+    expect(onSave).toHaveBeenCalledExactlyOnceWith("edited", "n1");
+    vi.advanceTimersByTime(2000);
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it("does not save an untouched note when it leaves the screen", () => {
+    const { onSave, unmount } = setup();
+    unmount();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
 
 describe("Editor — replacing the open note's text (#324)", () => {
   beforeEach(() => vi.useFakeTimers());

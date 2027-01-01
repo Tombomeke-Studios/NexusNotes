@@ -363,7 +363,7 @@
 
 .graph-node:hover circle {
   transform: scale(1.2);
-  filter: drop-shadow(0 0 8px var(--node-color, rgba(203, 166, 247, 0.8)));
+  filter: drop-shadow(0 0 8px var(--node-color, color-mix(in srgb, var(--accent) 80%, transparent)));
 }
 
 .graph-node--active circle {

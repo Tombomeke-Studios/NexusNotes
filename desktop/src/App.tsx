@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Sidebar } from "./components/Sidebar";
 import { Editor, type ReplaceRequest } from "./components/Editor";
+import type { HeadingRequest } from "./lib/headingJump";
 import { GlobalSearch } from "./components/Search";
 import { GraphView } from "./components/Graph";
 import { CommandPalette } from "./components/CommandPalette";
@@ -27,12 +28,12 @@ import { planImport, runImport, summarizeImport } from "./lib/importNotes";
 import { uploadAttachment } from "./lib/attachmentClient";
 import { Toaster } from "./components/Toaster";
 import { ConsentBanner } from "./components/ConsentBanner";
+import { StartPage } from "./components/Workspace/StartPage";
 import { toast } from "./lib/toast";
 import { SkeletonGraph, SkeletonNote } from "./components/Skeleton";
 import { FirstRunVault } from "./components/Workspace/FirstRunVault";
 import { Settings } from "./components/Settings/Settings";
 import { RightPanel } from "./components/RightPanel/RightPanel";
-import { Logo } from "./components/Logo";
 import { CreateVaultDialog } from "./components/Encryption/CreateVaultDialog";
 import { RecoveryCodeDialog } from "./components/Encryption/RecoveryCodeDialog";
 import { UnlockVaultDialog } from "./components/Encryption/UnlockVaultDialog";
@@ -110,6 +111,7 @@ import type { RailView } from "./components/Workspace/Rail";
 import { relativeTimeLabel } from "./lib/stats";
 import { isTauriWindow } from "./lib/platform";
 import { useReducedMotion } from "./lib/motion";
+import { useAppearance } from "./lib/appearance";
 import { currentAuthAction, clearAuthActionUrl } from "./lib/authAction";
 import type { User, Vault, Note } from "./lib/types";
 import { attachmentBlockReason } from "./lib/attachmentPolicy";
@@ -182,6 +184,7 @@ export default function App() {
   // Single source of truth for reduced motion (OS + in-app setting); applied to
   // <html> so it also covers the auth screen and portalled overlays.
   const { reduced: reducedMotion, osReduced: osReducedMotion } = useReducedMotion(prefs.motion);
+  useAppearance(prefs.accent, prefs.lineSpacing);
   const [dragging, setDragging] = useState<{ type: "left" | "right"; startX: number; startW: number } | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1 });
@@ -275,6 +278,9 @@ export default function App() {
 
   /** Text for the open note that came from outside the editor (#324). */
   const [replaceRequest, setReplaceRequest] = useState<ReplaceRequest | null>(null);
+  // Going to a heading of the open note (#558): the outline panel and section links.
+  const [headingRequest, setHeadingRequest] = useState<HeadingRequest | null>(null);
+  const headingNonce = useRef(0);
   const replaceNonce = useRef(0);
   /** Another device's version waiting for the editor to show it (#324). */
   const pendingRemote = useRef<{ nonce: number; note: Note; expected: string } | null>(null);
@@ -393,6 +399,11 @@ export default function App() {
     deletedElsewhere;
   // While that question is open nothing may be saved to the deleted note.
   const ignoreSave = useCallback(() => {}, []);
+  // The editor's own saves: text typed in a note that is no longer the open one
+  // must never be written to the note that is (#631).
+  const handleEditorSave = useCallback((content: string, noteId: string) => {
+    if (activeNoteRef.current?.id === noteId) void handleSaveNoteRef.current(content);
+  }, []);
   // note:trashed is followed by a note:deleted for the same note (#569).
   const trashEchoes = useRef(createTrashEchoes()).current;
   // The open vault's Trash (#569); nothing while the vault is locked.
@@ -903,6 +914,7 @@ export default function App() {
       setActiveTabKey(existing.id);
       const note = await decryptIncoming(await notesApi.get(existing.id));
       if (selection !== selectionSeq.current) return;
+      void flushPendingSave(); // typed while this note was loading (#631)
       setActiveNote(note);
       setEditorContent(note.content);
       setSaveStatus("saved");
@@ -987,6 +999,10 @@ export default function App() {
       setNoteList((prev) => [...prev.filter((n) => !ids.has(n.id)), ...created]);
       const { message, kind } = summarizeImport({ created, ...result });
       toast(message, { key: "import", kind, duration: message.length > 60 ? 12_000 : undefined });
+    } catch (err) {
+      // A file that can't be read: say so rather than leave the progress toast up.
+      const reason = err instanceof Error && err.message ? `: ${err.message}` : "";
+      toast(`Couldn't import${reason}.`, { key: "import", kind: "error" });
     } finally {
       importingInto.current = null;
     }
@@ -1207,7 +1223,7 @@ export default function App() {
     { id: "weekly-note", label: "Open this week's note", action: () => handleOpenPeriodic("weekly", periodTitle("weekly", new Date())) },
     { id: "monthly-note", label: "Open this month's note", action: () => handleOpenPeriodic("monthly", periodTitle("monthly", new Date())) },
     { id: "insert-template", label: "Insert template", shortcut: "Ctrl+T", action: openTemplatePicker },
-    { id: "toggle-sidebar", label: "Toggle left sidebar", shortcut: "Ctrl+B", action: () => updatePrefs({ leftOpen: !loadPrefs().leftOpen }) },
+    { id: "toggle-sidebar", label: "Toggle left sidebar", shortcut: "Ctrl+Shift+B", action: () => updatePrefs({ leftOpen: !loadPrefs().leftOpen }) },
     { id: "toggle-right", label: "Toggle right panel", shortcut: "Ctrl+.", action: () => updatePrefs({ rightOpen: !loadPrefs().rightOpen }) },
     { id: "cycle-view", label: "Cycle view mode", shortcut: "Ctrl+E", action: cycleView },
     { id: "global-search", label: "Global search", shortcut: "Ctrl+Shift+F", action: () => setShowGlobalSearch(true) },
@@ -1267,7 +1283,10 @@ export default function App() {
         e.preventDefault();
         cycleView();
       }
-      if (meta && e.key === "b") {
+      // Ctrl+Shift+B always toggles the sidebar. Ctrl+B does too, except
+      // while typing in a note, where the editor has made the text bold (#571).
+      const b = meta && !e.altKey && e.key.toLowerCase() === "b";
+      if (b && (e.shiftKey || !e.defaultPrevented)) {
         e.preventDefault();
         setPrefs((p) => savePrefs({ leftOpen: !p.leftOpen }));
       }
@@ -1505,6 +1524,9 @@ export default function App() {
       if (selection === selectionSeq.current) setLoadingNoteId(null);
     }
     if (selection !== selectionSeq.current) return;
+    // The outgoing note stayed editable while this one loaded: queue what was
+    // typed in it since, before the open note changes (#631).
+    void flushPendingSave();
     // Restore unsaved local text (a draft after an abrupt close, or for e2ee
     // vaults the in-memory text of a save the server hasn't confirmed) so work
     // isn't lost. It opens on the version it was written against, not on this
@@ -1522,6 +1544,28 @@ export default function App() {
     }
     setCursor({ line: 1, col: 1 });
   }, [decryptIncoming, flushPendingSave, localCopy]);
+  // A [[Note#Section]] link (#558): open the note, then go to the heading.
+  const handleNavigateToNote = useCallback(
+    async (noteId: string, section?: string) => {
+      // Only while this is still the latest selection: the editor applies
+      // the request once that note's text is on screen.
+      const selection = selectionSeq.current + 1;
+      await handleSelectNote(noteId);
+      if (selection !== selectionSeq.current) return;
+      setHeadingRequest(section ? { noteId, section, nonce: ++headingNonce.current } : null);
+    },
+    [handleSelectNote],
+  );
+  const handleJumpToHeading = useCallback((offset: number) => {
+    const noteId = activeNoteRef.current?.id;
+    if (noteId) setHeadingRequest({ noteId, offset, nonce: ++headingNonce.current });
+  }, []);
+  const handleHeadingHandled = useCallback((request: HeadingRequest, found: boolean) => {
+    setHeadingRequest((current) => (current?.nonce === request.nonce ? null : current));
+    if (!found && request.section) {
+      toast(`This note has no heading "${request.section}".`, { key: "heading-missing" });
+    }
+  }, []);
   // The restore toast's "Open" (#569).
   openNoteRef.current = (noteId) => void handleSelectNote(noteId);
 
@@ -2134,29 +2178,17 @@ export default function App() {
               </div>
             </div>
           ) : tabs.length === 0 ? (
-            <div className="workspace-empty">
-              <div className="workspace-empty-logo">
-                <Logo size={60} variant="animated" />
-              </div>
-              <p className="workspace-empty-title">No note is open</p>
-              <div className="workspace-empty-actions">
-                <button className="workspace-empty-action" onClick={() => setPaletteQuery("")}>
-                  <span>Search everything</span>
-                  <span className="workspace-empty-kbd">Ctrl+P</span>
-                </button>
-                <button className="workspace-empty-action" onClick={handleCreateNote}>
-                  <span>Create a note</span>
-                  <span className="workspace-empty-kbd">Ctrl+N</span>
-                </button>
-                <button
-                  className="workspace-empty-action"
-                  onClick={() => handleOpenDaily(toIsoDate(new Date()))}
-                >
-                  <span>Open today&rsquo;s daily note</span>
-                  <span className="workspace-empty-kbd">Ctrl+D</span>
-                </button>
-              </div>
-            </div>
+            <StartPage
+              vaultName={activeVault?.name ?? "this vault"}
+              vault={activeVault}
+              notes={noteList}
+              recentIds={recentIds}
+              loading={notesLoading}
+              onOpenNote={handleSelectNote}
+              onSearch={() => setPaletteQuery("")}
+              onCreateNote={handleCreateNote}
+              onOpenDaily={() => handleOpenDaily(toIsoDate(new Date()))}
+            />
           ) : graphActive ? (
             notesLoading && graphData.nodes.length === 0 ? (
               <SkeletonGraph />
@@ -2186,11 +2218,13 @@ export default function App() {
                 setRailView("files");
                 updatePrefs({ leftOpen: true });
               }}
-              onSave={deletedElsewhere.deleted ? ignoreSave : handleSaveNote}
+              onSave={deletedElsewhere.deleted ? ignoreSave : handleEditorSave}
               onRename={handleRenameNote}
               onRenameCommit={handleRenameCommit}
               onCreateNote={handleCreateNoteWithTitle}
-              onNavigateToNote={handleSelectNote}
+              onNavigateToNote={handleNavigateToNote}
+              headingRequest={headingRequest}
+              onHeadingHandled={handleHeadingHandled}
               paused={closePrompt !== null || deletedElsewhere.deleted !== null}
               insertRequest={insertRequest}
               replaceRequest={replaceRequest}
@@ -2207,6 +2241,7 @@ export default function App() {
                 (activeVaultId !== null && vaultLock.locking.includes(activeVaultId))
               }
               savedFlash={savedFlash}
+              spellCheck={prefs.spellCheck}
             />
           )}
         </div>
@@ -2232,6 +2267,7 @@ export default function App() {
               tab={prefs.rightTab}
               onTabChange={(t) => updatePrefs({ rightTab: t })}
               onNavigateToNote={handleSelectNote}
+              onJumpToHeading={handleJumpToHeading}
               onCreateNote={handleCreateNoteWithTitle}
               vault={activeNote ? vaultList.find((v) => v.id === activeNote.vault_id) ?? null : null}
               canWrite={(vaultList.find((v) => v.id === activeNote?.vault_id)?.role ?? "owner") !== "viewer"}

@@ -16,7 +16,7 @@
   border-radius: var(--radius-lg);
   width: 560px;
   max-width: calc(100vw - 48px);
-  box-shadow: var(--shadow-modal), var(--surface-highlight), 0 0 0 0.5px rgba(203, 166, 247, 0.12);
+  box-shadow: var(--shadow-modal), var(--surface-highlight), 0 0 0 0.5px color-mix(in srgb, var(--accent) 12%, transparent);
   overflow: hidden;
 }
 

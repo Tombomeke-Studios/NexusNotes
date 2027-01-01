@@ -6,6 +6,27 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 ## [Unreleased]
 
 ### Added
+- Images button in the note's title bar: insert one or more images, or give the note a cover
+  photo. Dragging files over a note shows where they land, and uploads show their progress.
+- Click an image to see it full size: zoom with the wheel or + and -, drag to move around, and
+  use the arrow keys for the other images in the note.
+- Drag the edge of an image to resize it and add a caption under it. Both are stored in the
+  embed itself (`![[photo.jpg|Caption|400]]`), so they sync and export with the note.
+- Cover photos: shown above the note and on its card on the start page. Note properties at the
+  top of a note are no longer printed as text in the preview.
+- Start page when no note is open: a greeting, cards to continue in your latest notes, and the
+  quick actions with their shortcuts.
+- The outline marks the section you are reading; the marker glides along as you scroll.
+- Ticking a task draws the checkmark and strikes the text through.
+- Callouts show an icon for their type (note, tip, success, warning, error).
+- Accent colour in Settings > Appearance: Mauve, Lavender, Blue, Teal, Green, Peach or Pink.
+  Links, tags, highlights, glows and buttons all follow it, and the app fades from one
+  colour to the next.
+- Line spacing in Settings > Appearance: Compact, Normal or Relaxed, for the editor and the
+  preview alike.
+- Links to a section: `[[Note#Heading]]` opens the note at that heading (it shows as
+  "Note › Heading"), and `[[#Heading]]` jumps to a heading of the note you are in. A link
+  to a heading the note doesn't have opens the note and says so.
 - Trash in the app: deleting a note, a selection or a folder now moves it to the vault's
   Trash ("You can restore it for 30 days"). The Trash entry at the bottom of the sidebar shows
   how many notes are in it and opens a list with when each was deleted and when it goes for
@@ -13,16 +34,28 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   also delete a note permanently or empty the Trash, both asked first. Encrypted vaults show
   the titles decrypted on your device. Encrypting a vault asks you to restore or empty its
   Trash first.
+- Editor basics: Enter in a list, task list or quote starts the next item (numbers count up,
+  a new task starts unticked) and Enter on an empty item ends the list. Tab and Shift+Tab
+  indent and outdent the line or the selected lines; Esc, then Tab leaves the editor with
+  the keyboard. Ctrl+B makes the selection bold, Ctrl+I italic, and Ctrl+K turns it into a
+  link. All of it can be undone with Ctrl+Z.
 - Server side of the trash: deleted notes can be moved to their vault's trash and restored
   for 30 days (`TRASH_RETENTION_DAYS`), after which an hourly job deletes them for good with
   their history and attachments. Trashed notes are left out of lists, search, links, tags and
   history. Editors can trash and restore; only the vault owner can purge a note or empty the
   trash. An AI client's `delete_note` now moves the note to the trash.
+- Settings > Appearance has a "Check spelling" switch: turn it on to have misspelled words
+  underlined while you write, in your system's language. It is off by default because
+  Markdown syntax and code trip it. The switches in Settings are now announced as on/off
+  switches by screen readers.
 - Text typed in an end-to-end encrypted vault is no longer lost when the app crashes or the
   connection drops: unsaved changes are kept on your device encrypted with the vault's key,
   and restored and saved after you unlock the vault again. Locking a vault while offline now
   works too; its unsaved changes wait encrypted on the device. Names of empty folders in
   encrypted vaults are stored encrypted as well.
+- Code blocks in the reading view have a Copy button: it appears when you point at the block
+  (or reach it with the keyboard) and puts the code on the clipboard, confirming with
+  "Copied".
 - Link autocomplete: typing `[[` in the editor opens a list of matching notes at the caret
   (exact and prefix matches first, then fuzzy ones, with the folder dimmed alongside). ↑/↓
   choose, Enter or Tab insert `[[Title]]` (Ctrl+Z undoes it), Esc closes; after `[[Title#`
@@ -147,6 +180,8 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   other device's, or merge them by hand.
 
 ### Changed
+- The sidebar toggle is now Ctrl+Shift+B. Ctrl+B still toggles it everywhere except while
+  you are typing in a note, where it makes the selected text bold.
 - The MCP server's client for the sync service and its full HTTP flow (connect with a
   token, list vaults, read a note) are covered by tests.
 - Keyboard users stay inside open dialogs (Tab cycles within them) and return to where they
@@ -162,12 +197,35 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   running, and restarts the bundled one if it exits.
 
 ### Fixed
+- Typing in a note while the next one was still loading could overwrite that next note with the
+  first note's text. Late edits are now saved to the note they were typed in.
+- Importing a folder no longer leaves a faded "Importing 6 of 7…" message behind the final
+  summary: the progress message turns into the summary. An import that can't read a file
+  now says so.
+- An auto-lock that can't go ahead because a note couldn't be saved no longer tries again
+  every 15 seconds for as long as you are away: it waits longer after each attempt (up to
+  five minutes) and starts over when you come back.
+- An image that finishes uploading after you switched notes no longer ends up in the note you
+  switched to.
+- The folder filter lists every top-level folder and finds the notes in it, and the Info tab
+  shows the folder of a note instead of "Vault root".
+- The storage notice no longer covers the links on the sign-in card.
+- Tasks with a link or bold text wrap as one paragraph instead of falling apart in columns.
+- Callout titles are shown as you typed them, no longer with Every Word Capitalised.
 - Graph folders no longer share or nearly share a colour (such as Examples and Daily): each
   folder of a vault gets its own from a colour-blind-safe palette, the same in the full graph,
   the local graph and the legend.
+- A link to an attached file such as `[[report.pdf]]` now saves that file when clicked. It
+  used to offer to create an empty note called "report.pdf". A file that isn't attached to
+  the note is shown as missing.
+- The Outline panel now works while only the source is shown: clicking a heading puts the
+  cursor on its line (in split view both panes follow). It also lands on the right heading
+  when two share a name or a quote contains one, and no longer lists `#` lines inside
+  `~~~` code blocks.
 - The graph's one-time tip is shorter and smaller, and the graph opens fitted into the space
   between the search box, toolbar and tip on top and the legend and zoom bar below, so none
   of them cover notes.
+- Ctrl+S saves with Caps Lock on.
 - The delete dialog lists the titles of a multi-delete, says "this note" for an untitled one,
   and no longer reports an error for a note already deleted on another device.
 - Deleting notes (the Delete key, the context menu, a multi-selection) asks first, naming the
@@ -186,6 +244,9 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   that text: you can keep the text as a new note or discard it. Notes from other vaults no
   longer appear in the open vault's list, and switching vaults quickly no longer shows the
   previous vault's notes.
+- The Privacy Policy, Terms of Service and Cookie Policy links work in the desktop app: they
+  open the bundled page in a small window of its own (a tab in a browser) and use the
+  accent colour.
 - Text typed offline in a note you then left (or before closing the app) is sent as soon as
   the server is reachable, without reopening the note.
 - `[[links]]` written as code (in backticks or a code block) no longer show up as links in

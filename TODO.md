@@ -14,7 +14,7 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 
 ### Desktop developer (in order)
 - [x] `fix/graph-link-contrast`: visible graph links, zoom bar, link-style toggles (#543)
-- [ ] `fix/legal-links-desktop`: policy-page links open in the packaged app, bundled `/legal/` pages only (#544)
+- [x] `fix/legal-links-desktop`: policy-page links open in the packaged app, bundled `/legal/` pages only (#544)
 - [x] `feature/vault-lock`: lock an encrypted vault manually and auto-lock it when idle (#545)
 - [x] `feature/e2ee-share-warning`: warn before inviting someone to an encrypted vault (#546)
 - [x] `feature/find-replace`: Ctrl+F find and replace in the open note (#547)
@@ -36,7 +36,7 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [ ] Offline read access first: it gates opening registration (#227)
 - [ ] Click-to-load remote images, no `https:` in `img-src` (#519)
 - [ ] Invite-only registration (#521), drop Redis from production (#514)
-- [ ] Navigate to `[[Note#Section]]` across notes (#558)
+- [x] Navigate to `[[Note#Section]]` across notes, and `[[#Section]]` within one (#558)
 - [ ] Serve admin stats on the internal metrics listener (#554)
 
 ### Scout findings (approved by the client and the middleman)
@@ -49,10 +49,14 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [x] `fix/graph-narrow-toolbar`: in a narrow graph pane the toolbar moves below the search box and the tip below both; desktop developer, after `fix/sync-event-handling` (#580)
 - [x] `fix/graph-folder-colours`: each folder gets its own colour-blind-safe graph colour, assigned per vault in sorted order; desktop developer (#593)
 - [x] `fix/graph-tip-placement`: compact graph tip, and the graph fits into the space the top and bottom chrome leave free; desktop developer (#594)
+- [x] `fix/idle-and-toast-polish`: a postponed auto-lock backs off instead of saving every 15 s (#603); the import progress toast turns into the summary (#604)
 - [ ] `fix/rename-echo`: tag rename and note moves go through the save path; backend and data developer, after `feature/e2ee-drafts` (#564)
 - [x] Sprint 2: Trash with 30-day restore, first after offline (#569) — backend (`feature/trash-backend`: trash/restore/purge API, retention job, MCP delete trashes) and desktop (`feature/trash-desktop`: delete moves to the Trash, Trash panel, sync events, conversion refusal)
-- [ ] Sprint 2: links to attached files open the file (#566), update links on rename (#570), editor basics after a keymap decision (#571), rename folders and Move to… (#573)
-- [ ] Later: spell-check toggle (#572)
+- [x] Outline panel works in the source-only view and targets the clicked heading (#610)
+- [x] Sprint 2: links to attached files save the file instead of creating an empty note (#566)
+- [ ] Sprint 2: update links on rename (#570), editor basics after a keymap decision (#571), rename folders and Move to… (#573)
+- [x] `feature/editor-basics`: Enter continues lists, tasks and quotes; Tab / Shift+Tab indent; Ctrl+B bold, Ctrl+I italic, Ctrl+K link; the sidebar toggle moved to Ctrl+Shift+B and keeps Ctrl+B outside the editor (#571)
+- [x] `feature/spell-check`: Check spelling toggle in Settings > Appearance, off by default (#572)
 
 ---
 
@@ -434,7 +438,7 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [x] Lift buttons by 1px on hover and deepen the shadow (CSS transition) (#304)
 - [x] Push buttons down by 1px on press (#305)
 - [x] Animate toggle switch thumbs with spring physics (#306)
-- [ ] Draw in custom checkbox checkmarks on check with a path animation
+- [x] Draw in custom checkbox checkmarks on check (#621)
 - [x] Lift tag pills on hover with a shadow; trigger a brief scale bounce on click (#307)
 - [x] Animate the star button fill with a pop effect (#308)
 - [x] Wobble the vault lock icon briefly on lock and unlock events (#309)
@@ -640,7 +644,7 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [ ] Add `Ctrl+F` in-note search and replace
 - [ ] Add `Ctrl+,` settings panel with options for theme, font size, Vim mode, and sync interval
 - [x] Add `![[image.png]]` embed syntax rendering inline images from attachments
-- [ ] Add `[[Note name#Section]]` section anchor navigation
+- [x] Add `[[Note name#Section]]` section anchor navigation (#558)
 - [x] Add callout blocks (`> [!NOTE]`, `> [!WARNING]`, etc.) (#223)
 - [ ] Add KaTeX math rendering for inline (`$...$`) and block (`$$...$$`) expressions
 - [ ] Add footnote support using `[^1]` syntax
@@ -651,6 +655,7 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [ ] Add word-wrap and line-length ruler settings
 - [ ] Add sandboxed metadata query blocks (equivalent to `dataview`-style queries)
 - [ ] Write tests for all markdown parser extensions
+- [x] `feature/code-copy`: Copy button on code blocks in the reading view (#615)
 
 ---
 
@@ -865,8 +870,21 @@ This entry is retained so that existing issue references remain valid.
 - [ ] Add a writing statistics dashboard showing words written today, this week, and this month with a streak counter
 - [ ] Add a configurable daily word count goal with a progress indicator in the status bar
 - [ ] Add a custom font selector per vault (Google Fonts and system fonts)
-- [ ] Add line spacing presets: compact, normal, and relaxed
+- [x] Add line spacing presets: compact, normal, and relaxed (#617)
 - [ ] Write tests for word count calculation and streak logic
+
+---
+
+## `feature/late-autosave` - Saves after switching notes
+
+- [x] Fix a late autosave overwriting the note opened next (#631)
+## `feature/images` - Images in notes
+
+- [x] Add an insert image button, a visible drop area and upload progress (#626)
+- [x] Add a full-size image viewer with zoom (#627)
+- [x] Add image resizing and captions (#628)
+- [x] Add cover photos to notes and start page cards (#629)
+- [x] Fix an upload landing in the wrong note after switching notes (#630)
 
 ---
 
@@ -883,7 +901,7 @@ This entry is retained so that existing issue references remain valid.
 
 ## `feature/themes-and-customization` - Themes and visual customisation (#236)
 
-- [ ] Add an accent colour picker in settings applied to links, graph nodes, tag pills, and focus borders via a CSS variable
+- [x] Add an accent colour picker in settings applied to links, tag pills, and focus borders via a CSS variable (#618)
 - [ ] Add a font size slider in settings (12 to 20 px) remembered per vault
 - [ ] Add a UI density toggle: compact, comfortable, or spacious
 - [ ] Support a `custom.css` file in the vault root that is automatically loaded and applied on top of the base theme

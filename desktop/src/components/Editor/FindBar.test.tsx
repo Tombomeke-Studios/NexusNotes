@@ -202,7 +202,7 @@ describe("Replace (#547)", () => {
     expect(textarea().value).toBe("The dog sat.\nA dog ran.\nNo dog, one dog.");
     expect(count()).toBe("Replaced 3");
     act(() => vi.advanceTimersByTime(1500));
-    expect(onSave).toHaveBeenLastCalledWith("The dog sat.\nA dog ran.\nNo dog, one dog.");
+    expect(onSave).toHaveBeenLastCalledWith("The dog sat.\nA dog ran.\nNo dog, one dog.", "n1");
   });
 
   it("deletes the matches when the replacement is empty", () => {

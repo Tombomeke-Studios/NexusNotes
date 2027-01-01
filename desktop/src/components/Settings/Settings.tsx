@@ -1,6 +1,7 @@
 import { HistorySettings } from "./HistorySettings";
 import { AIAccessSettings } from "./AIAccessSettings";
 import { openConsentPreferences } from "../../lib/consent";
+import { LegalLink } from "../LegalLink";
 import { SHORTCUTS } from "../../lib/shortcuts";
 import { toast } from "../../lib/toast";
 import { useEffect, useState } from "react";
@@ -16,6 +17,8 @@ import { useServerStatus } from "../../lib/useServerStatus";
 import { ChangePassphraseForm } from "../Encryption/ChangePassphraseForm";
 import { ConvertVaultForm } from "../Encryption/ConvertVaultForm";
 import type { MotionPreference } from "../../lib/motion";
+import type { LineSpacing } from "../../lib/appearance";
+import { AccentPicker } from "./AccentPicker";
 import { Segmented } from "./Segmented";
 import { AutoLockSetting } from "./AutoLockSetting";
 import "./Settings.css";
@@ -51,13 +54,27 @@ interface SettingsProps {
   onClose: () => void;
 }
 
-function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+/** An on/off switch; `label` names it for screen readers (the visible label sits beside it). */
+export function Toggle({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
   return (
-    <button className={`settings-toggle${on ? " settings-toggle--on" : ""}`} onClick={onToggle}>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      className={`settings-toggle${on ? " settings-toggle--on" : ""}`}
+      onClick={onToggle}
+    >
       <span className="settings-toggle-knob" />
     </button>
   );
 }
+
+const LINE_SPACING_OPTIONS: Array<{ value: LineSpacing; label: string }> = [
+  { value: "compact", label: "Compact" },
+  { value: "normal", label: "Normal" },
+  { value: "relaxed", label: "Relaxed" },
+];
 
 const MOTION_OPTIONS: Array<{ value: MotionPreference; label: string }> = [
   { value: "system", label: "System" },
@@ -195,6 +212,13 @@ export function Settings({
                 <div className="settings-section-title">Appearance</div>
                 <div className="settings-row">
                   <div>
+                    <div className="settings-row-label">Accent colour</div>
+                    <div className="settings-row-sub">Links, tags, highlights and buttons</div>
+                  </div>
+                  <AccentPicker value={prefs.accent} onChange={(accent) => onUpdatePrefs({ accent })} />
+                </div>
+                <div className="settings-row">
+                  <div>
                     <div className="settings-row-label">Editor font size</div>
                     <div className="settings-row-sub">Applies to editor and preview</div>
                   </div>
@@ -209,6 +233,19 @@ export function Settings({
                     />
                     <span className="settings-mono">{prefs.fontSize}px</span>
                   </div>
+                </div>
+                <div className="settings-row">
+                  <div>
+                    <div className="settings-row-label">Line spacing</div>
+                    <div className="settings-row-sub">Applies to editor and preview</div>
+                  </div>
+                  <Segmented
+                    id="line-spacing"
+                    label="Line spacing"
+                    value={prefs.lineSpacing}
+                    options={LINE_SPACING_OPTIONS}
+                    onChange={(lineSpacing) => onUpdatePrefs({ lineSpacing })}
+                  />
                 </div>
                 <div className="settings-row">
                   <div>
@@ -235,8 +272,22 @@ export function Settings({
                     <div className="settings-row-sub">Word count, cursor position, sync state</div>
                   </div>
                   <Toggle
+                    label="Show status bar"
                     on={prefs.showStatusBar}
                     onToggle={() => onUpdatePrefs({ showStatusBar: !prefs.showStatusBar })}
+                  />
+                </div>
+                <div className="settings-row">
+                  <div>
+                    <div className="settings-row-label">Check spelling</div>
+                    <div className="settings-row-sub">
+                      Underlines misspelled words while you write, in your system's language
+                    </div>
+                  </div>
+                  <Toggle
+                    label="Check spelling"
+                    on={prefs.spellCheck}
+                    onToggle={() => onUpdatePrefs({ spellCheck: !prefs.spellCheck })}
                   />
                 </div>
                 <div className="settings-row settings-row--stacked">
@@ -440,9 +491,9 @@ export function Settings({
                   <div>
                     <div className="settings-row-label">Privacy and cookies</div>
                     <div className="settings-row-sub">
-                      <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> ·{" "}
-                      <a href="/legal/terms.html" target="_blank" rel="noopener">Terms of Service</a> ·{" "}
-                      <a href="/legal/cookies.html" target="_blank" rel="noopener">Cookie Policy</a>
+                      <LegalLink href="/legal/privacy.html">Privacy Policy</LegalLink> ·{" "}
+                      <LegalLink href="/legal/terms.html">Terms of Service</LegalLink> ·{" "}
+                      <LegalLink href="/legal/cookies.html">Cookie Policy</LegalLink>
                     </div>
                   </div>
                   <button className="settings-export-btn" onClick={openConsentPreferences}>

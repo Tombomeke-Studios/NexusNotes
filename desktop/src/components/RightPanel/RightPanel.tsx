@@ -1,12 +1,14 @@
 import { Tip } from "../Tip";
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { useActiveHeading } from "../../lib/activeHeading";
+import { spring } from "../../lib/motion-tokens";
 import type { Note } from "../../lib/types";
 import type { RightTab } from "../../lib/prefs";
 import { parseOutline } from "../../lib/outline";
 import { buildBacklinkCards } from "../../lib/backlinks";
 import { extractTags } from "../../lib/tags";
 import { wordCount, readingTimeMinutes } from "../../lib/stats";
-import { folderOf } from "../../lib/noteFilter";
 import { buildGraphData, localGraph } from "../../lib/wikilinks";
 import { GraphView } from "../Graph";
 import { AttachmentsTab } from "./AttachmentsTab";
@@ -20,6 +22,8 @@ interface RightPanelProps {
   tab: RightTab;
   onTabChange: (tab: RightTab) => void;
   onNavigateToNote: (noteId: string) => void;
+  /** Goes to a heading of the open note, given where its line starts (the outline). */
+  onJumpToHeading?: (offset: number) => void;
   /** Creates a note from a ghost node in the local graph (#147). */
   onCreateNote?: (title: string) => void;
   onTagClick: (tag: string) => void;
@@ -46,25 +50,6 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
 }
 
-/**
- * Scrolls the markdown preview pane to the index-th heading. DOM-based so
- * the panel stays decoupled from the editor component tree.
- */
-function scrollPreviewToHeading(index: number) {
-  const preview = document.querySelector(".editor-preview");
-  if (!preview) return;
-  const el = preview.querySelectorAll("h1, h2, h3, h4")[index];
-  if (!el) return;
-  // No explicit behavior: the preview's CSS scroll-behavior makes it smooth,
-  // or instant under reduced motion (#426).
-  preview.scrollTo({
-    top:
-      preview.scrollTop +
-      (el.getBoundingClientRect().top - preview.getBoundingClientRect().top) -
-      14,
-  });
-}
-
 export function RightPanel({
   note,
   content,
@@ -72,6 +57,7 @@ export function RightPanel({
   tab,
   onTabChange,
   onNavigateToNote,
+  onJumpToHeading,
   onCreateNote,
   onTagClick,
   vault = null,
@@ -80,6 +66,7 @@ export function RightPanel({
 }: RightPanelProps) {
   const [depth, setDepth] = useState(1);
   const outline = useMemo(() => (note ? parseOutline(content) : []), [note, content]);
+  const activeHeading = useActiveHeading(tab === "outline" && note !== null, `${note?.id} ${content}`);
   // Local graph (#144): the active note's neighbourhood, computed from the
   // LIVE editor content so it follows wiki-link edits before they are saved.
   const localData = useMemo(() => {
@@ -115,18 +102,29 @@ export function RightPanel({
       {tab === "outline" && (
         <div className="right-panel-body right-panel-body--outline">
           {outline.length === 0 && (
-            <div className="right-panel-empty">No headings in this note</div>
+            <div className="right-panel-empty">{note ? "No headings in this note" : "Open a note to see its outline"}</div>
           )}
-          {outline.map((h) => (
-            <button
-              key={h.index}
-              className={`outline-item${h.level === 1 ? " outline-item--top" : ""}`}
-              style={{ paddingLeft: 8 + (h.level - 1) * 14 }}
-              onClick={() => scrollPreviewToHeading(h.index)}
-            >
-              {h.text}
-            </button>
-          ))}
+          {outline.length > 0 && (
+            <div className="outline-list">
+              {outline.map((h) => {
+                const active = h.index === activeHeading;
+                return (
+                  <button
+                    key={h.index}
+                    className={`outline-item${h.level === 1 ? " outline-item--top" : ""}${active ? " outline-item--active" : ""}`}
+                    style={{ paddingLeft: 12 + (h.level - 1) * 14 }}
+                    aria-current={active ? "location" : undefined}
+                    onClick={() => onJumpToHeading?.(h.offset)}
+                  >
+                    {active && (
+                      <motion.span layoutId="outline-marker" className="outline-marker" transition={spring.snappy} />
+                    )}
+                    <span className="outline-item-text">{h.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -221,7 +219,7 @@ export function RightPanel({
           <div className="info-table">
             <div className="info-row">
               <span>Folder</span>
-              <span>{note ? folderOf(note.path) ?? "Vault root" : "—"}</span>
+              <span>{note ? note.path || "Vault root" : "—"}</span>
             </div>
             <div className="info-row">
               <span>Created</span>

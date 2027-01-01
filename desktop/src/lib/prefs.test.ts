@@ -38,6 +38,14 @@ describe("prefs", () => {
     }
   });
 
+  it("keeps spell check off by default and remembers turning it on (#572)", () => {
+    expect(loadPrefs().spellCheck).toBe(false);
+    expect(savePrefs({ spellCheck: true }).spellCheck).toBe(true);
+    expect(loadPrefs().spellCheck).toBe(true);
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ spellCheck: "yes" }));
+    expect(loadPrefs().spellCheck).toBe(false);
+  });
+
   it("defaults motion to following the system setting", () => {
     expect(loadPrefs().motion).toBe("system");
   });
@@ -97,5 +105,14 @@ describe("periodic note templates (#240)", () => {
     const loaded = loadPrefs();
     expect(loaded.weeklyTemplate).toBe("# Week {{title}}");
     expect(loaded.monthlyTemplate).toContain("#monthly");
+  });
+});
+
+describe("appearance (#617, #618)", () => {
+  it("keeps a known accent and line spacing, and falls back on anything else", () => {
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ accent: "teal", lineSpacing: "relaxed" }));
+    expect(loadPrefs()).toMatchObject({ accent: "teal", lineSpacing: "relaxed" });
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ accent: "url(x)", lineSpacing: 3 }));
+    expect(loadPrefs()).toMatchObject({ accent: "mauve", lineSpacing: "normal" });
   });
 });

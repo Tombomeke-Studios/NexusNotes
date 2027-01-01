@@ -6,6 +6,16 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 ## [Unreleased]
 
 ### Added
+- Start page when no note is open: a greeting, cards to continue in your latest notes, and the
+  quick actions with their shortcuts.
+- The outline marks the section you are reading; the marker glides along as you scroll.
+- Ticking a task draws the checkmark and strikes the text through.
+- Callouts show an icon for their type (note, tip, success, warning, error).
+- Accent colour in Settings > Appearance: Mauve, Lavender, Blue, Teal, Green, Peach or Pink.
+  Links, tags, highlights, glows and buttons all follow it, and the app fades from one
+  colour to the next.
+- Line spacing in Settings > Appearance: Compact, Normal or Relaxed, for the editor and the
+  preview alike.
 - Trash in the app: deleting a note, a selection or a folder now moves it to the vault's
   Trash ("You can restore it for 30 days"). The Trash entry at the bottom of the sidebar shows
   how many notes are in it and opens a list with when each was deleted and when it goes for
@@ -170,6 +180,11 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 - An auto-lock that can't go ahead because a note couldn't be saved no longer tries again
   every 15 seconds for as long as you are away: it waits longer after each attempt (up to
   five minutes) and starts over when you come back.
+- The folder filter lists every top-level folder and finds the notes in it, and the Info tab
+  shows the folder of a note instead of "Vault root".
+- The storage notice no longer covers the links on the sign-in card.
+- Tasks with a link or bold text wrap as one paragraph instead of falling apart in columns.
+- Callout titles are shown as you typed them, no longer with Every Word Capitalised.
 - Graph folders no longer share or nearly share a colour (such as Examples and Daily): each
   folder of a vault gets its own from a colour-blind-safe palette, the same in the full graph,
   the local graph and the legend.

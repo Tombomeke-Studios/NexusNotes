@@ -16,6 +16,8 @@ import { useServerStatus } from "../../lib/useServerStatus";
 import { ChangePassphraseForm } from "../Encryption/ChangePassphraseForm";
 import { ConvertVaultForm } from "../Encryption/ConvertVaultForm";
 import type { MotionPreference } from "../../lib/motion";
+import type { LineSpacing } from "../../lib/appearance";
+import { AccentPicker } from "./AccentPicker";
 import { Segmented } from "./Segmented";
 import { AutoLockSetting } from "./AutoLockSetting";
 import "./Settings.css";
@@ -58,6 +60,12 @@ function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
     </button>
   );
 }
+
+const LINE_SPACING_OPTIONS: Array<{ value: LineSpacing; label: string }> = [
+  { value: "compact", label: "Compact" },
+  { value: "normal", label: "Normal" },
+  { value: "relaxed", label: "Relaxed" },
+];
 
 const MOTION_OPTIONS: Array<{ value: MotionPreference; label: string }> = [
   { value: "system", label: "System" },
@@ -195,6 +203,13 @@ export function Settings({
                 <div className="settings-section-title">Appearance</div>
                 <div className="settings-row">
                   <div>
+                    <div className="settings-row-label">Accent colour</div>
+                    <div className="settings-row-sub">Links, tags, highlights and buttons</div>
+                  </div>
+                  <AccentPicker value={prefs.accent} onChange={(accent) => onUpdatePrefs({ accent })} />
+                </div>
+                <div className="settings-row">
+                  <div>
                     <div className="settings-row-label">Editor font size</div>
                     <div className="settings-row-sub">Applies to editor and preview</div>
                   </div>
@@ -209,6 +224,19 @@ export function Settings({
                     />
                     <span className="settings-mono">{prefs.fontSize}px</span>
                   </div>
+                </div>
+                <div className="settings-row">
+                  <div>
+                    <div className="settings-row-label">Line spacing</div>
+                    <div className="settings-row-sub">Applies to editor and preview</div>
+                  </div>
+                  <Segmented
+                    id="line-spacing"
+                    label="Line spacing"
+                    value={prefs.lineSpacing}
+                    options={LINE_SPACING_OPTIONS}
+                    onChange={(lineSpacing) => onUpdatePrefs({ lineSpacing })}
+                  />
                 </div>
                 <div className="settings-row">
                   <div>

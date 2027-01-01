@@ -197,11 +197,13 @@ it is what it exists for:
 | `src/App.tsx` | Root component, workspace layout, keyboard shortcuts |
 | `src/components/Auth.tsx` + `AuthBackground.tsx` | Login/signup screen; animated mouse-reactive node-graph background |
 | `src/components/Workspace/` | Shell chrome: top bar (breadcrumb, window controls), activity rail, panel styles |
+| `src/components/Workspace/StartPage.tsx` + `src/lib/startPage.ts` | Start page while no note is open (#619): greeting, cards for the notes to continue in, quick actions |
 | `src/components/Workspace/WindowControls.tsx` | Native minimize/maximize/close controls (reused by top bar + login screen) |
 | `src/components/Editor/` | Markdown editor with live preview; `LinkPreview.tsx` + `src/lib/linkPreview.ts` show a [[link]]'s target on hover (#425) |
 | `src/components/Editor/FindBar.tsx` + `src/lib/findReplace.ts` | Find and replace in the open note (#547): Ctrl+F bar (count, Enter/Shift+Enter, match case, whole word), matches marked in the highlight layer; Replace / Replace all edit the textarea with `execCommand("insertText")` (`src/lib/textareaEdit.ts`, shared) so Ctrl+Z undoes them and autosave sees them |
 | `src/components/Editor/LinkSuggest.tsx` + `src/lib/linkSuggest.ts` | [[link]] autocomplete (#548): typing `[[` opens a listbox at the caret with ranked note titles (exact > prefix > fuzzy, folder hint) or, after `Title#`, that note's headings; inserts via `lib/textareaEdit.ts` (undoable); in-memory notes only, so e2ee vaults never ask the server |
 | `src/components/Sidebar/` | Left panel: file tree, filters, tag chips, in-vault search |
+| `src/lib/activeHeading.ts` | Which heading the preview is scrolled to; drives the outline marker (#620) |
 | `src/components/RightPanel/` | Right panel: outline, backlinks, local graph, Files (attachments, #238), note info |
 | `src/components/Search/Snippet.tsx` + `src/lib/snippet.ts` | Renders search snippets as text with `<em>` highlights (snippets are raw note text; never render them as HTML) |
 | `src/components/Skeleton.tsx` | Loading placeholders (#434-#437): file tree rows, note lines, graph nodes; the shared CSS-only `.skeleton` shimmer lives in index.css |
@@ -227,6 +229,7 @@ it is what it exists for:
 | `src/lib/prefs.ts` | Persisted workspace preferences (panels, view mode, font size) |
 | `src/lib/stats.ts` | Word count, reading time, cursor position, relative time |
 | `src/lib/motion.ts` | Reduced motion, single source of truth: resolves the OS `prefers-reduced-motion` + the Motion setting (System/Reduced/Full) and applies it to CSS (`data-rm` on `<html>`) and framer-motion (`skipAnimations`) |
+| `src/lib/appearance.ts` + `src/components/Settings/AccentPicker.tsx` | Accent colours (#618) and line spacing (#617): the choices, put on `<html>` as `data-accent` / `data-leading`; the values live in index.css. Mix every accent tint with `color-mix(in srgb, var(--accent) N%, transparent)`, never a hard-coded rgba |
 | `src/lib/motion-tokens.ts` | Shared motion tokens: springs (`snappy`/`smooth`/`bounce`), 120-320 ms durations, exit = 65% of entry, overlay enter/exit presets (mirrored by the `--duration-*`/`--easing-*` CSS tokens) |
 | `src/components/Sidebar/VaultLockIcon.tsx` | Encrypted-vault lock in the sidebar header: open shackle while unlocked, swings shut and wobbles on each lock/unlock; `VaultLockButton` makes it lock the vault (or ask for the passphrase while locked, #545) |
 | `src/components/motion/OverlayMotion.tsx` | Enter/exit wrapper for anything floating above the workspace: applies an `overlayMotion` preset and stops catching the pointer while it animates out (render it under `AnimatePresence` with a key) |

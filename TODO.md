@@ -435,7 +435,7 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [x] Lift buttons by 1px on hover and deepen the shadow (CSS transition) (#304)
 - [x] Push buttons down by 1px on press (#305)
 - [x] Animate toggle switch thumbs with spring physics (#306)
-- [ ] Draw in custom checkbox checkmarks on check with a path animation
+- [x] Draw in custom checkbox checkmarks on check (#621)
 - [x] Lift tag pills on hover with a shadow; trigger a brief scale bounce on click (#307)
 - [x] Animate the star button fill with a pop effect (#308)
 - [x] Wobble the vault lock icon briefly on lock and unlock events (#309)
@@ -866,7 +866,7 @@ This entry is retained so that existing issue references remain valid.
 - [ ] Add a writing statistics dashboard showing words written today, this week, and this month with a streak counter
 - [ ] Add a configurable daily word count goal with a progress indicator in the status bar
 - [ ] Add a custom font selector per vault (Google Fonts and system fonts)
-- [ ] Add line spacing presets: compact, normal, and relaxed
+- [x] Add line spacing presets: compact, normal, and relaxed (#617)
 - [ ] Write tests for word count calculation and streak logic
 
 ---
@@ -890,7 +890,7 @@ This entry is retained so that existing issue references remain valid.
 
 ## `feature/themes-and-customization` - Themes and visual customisation (#236)
 
-- [ ] Add an accent colour picker in settings applied to links, graph nodes, tag pills, and focus borders via a CSS variable
+- [x] Add an accent colour picker in settings applied to links, tag pills, and focus borders via a CSS variable (#618)
 - [ ] Add a font size slider in settings (12 to 20 px) remembered per vault
 - [ ] Add a UI density toggle: compact, comfortable, or spacious
 - [ ] Support a `custom.css` file in the vault root that is automatically loaded and applied on top of the base theme

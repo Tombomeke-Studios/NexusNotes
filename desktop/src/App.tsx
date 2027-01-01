@@ -27,12 +27,12 @@ import { planImport, runImport, summarizeImport } from "./lib/importNotes";
 import { uploadAttachment } from "./lib/attachmentClient";
 import { Toaster } from "./components/Toaster";
 import { ConsentBanner } from "./components/ConsentBanner";
+import { StartPage } from "./components/Workspace/StartPage";
 import { toast } from "./lib/toast";
 import { SkeletonGraph, SkeletonNote } from "./components/Skeleton";
 import { FirstRunVault } from "./components/Workspace/FirstRunVault";
 import { Settings } from "./components/Settings/Settings";
 import { RightPanel } from "./components/RightPanel/RightPanel";
-import { Logo } from "./components/Logo";
 import { CreateVaultDialog } from "./components/Encryption/CreateVaultDialog";
 import { RecoveryCodeDialog } from "./components/Encryption/RecoveryCodeDialog";
 import { UnlockVaultDialog } from "./components/Encryption/UnlockVaultDialog";
@@ -110,6 +110,7 @@ import type { RailView } from "./components/Workspace/Rail";
 import { relativeTimeLabel } from "./lib/stats";
 import { isTauriWindow } from "./lib/platform";
 import { useReducedMotion } from "./lib/motion";
+import { useAppearance } from "./lib/appearance";
 import { currentAuthAction, clearAuthActionUrl } from "./lib/authAction";
 import type { User, Vault, Note } from "./lib/types";
 import { attachmentBlockReason } from "./lib/attachmentPolicy";
@@ -182,6 +183,7 @@ export default function App() {
   // Single source of truth for reduced motion (OS + in-app setting); applied to
   // <html> so it also covers the auth screen and portalled overlays.
   const { reduced: reducedMotion, osReduced: osReducedMotion } = useReducedMotion(prefs.motion);
+  useAppearance(prefs.accent, prefs.lineSpacing);
   const [dragging, setDragging] = useState<{ type: "left" | "right"; startX: number; startW: number } | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1 });
@@ -2147,29 +2149,16 @@ export default function App() {
               </div>
             </div>
           ) : tabs.length === 0 ? (
-            <div className="workspace-empty">
-              <div className="workspace-empty-logo">
-                <Logo size={60} variant="animated" />
-              </div>
-              <p className="workspace-empty-title">No note is open</p>
-              <div className="workspace-empty-actions">
-                <button className="workspace-empty-action" onClick={() => setPaletteQuery("")}>
-                  <span>Search everything</span>
-                  <span className="workspace-empty-kbd">Ctrl+P</span>
-                </button>
-                <button className="workspace-empty-action" onClick={handleCreateNote}>
-                  <span>Create a note</span>
-                  <span className="workspace-empty-kbd">Ctrl+N</span>
-                </button>
-                <button
-                  className="workspace-empty-action"
-                  onClick={() => handleOpenDaily(toIsoDate(new Date()))}
-                >
-                  <span>Open today&rsquo;s daily note</span>
-                  <span className="workspace-empty-kbd">Ctrl+D</span>
-                </button>
-              </div>
-            </div>
+            <StartPage
+              vaultName={activeVault?.name ?? "this vault"}
+              notes={noteList}
+              recentIds={recentIds}
+              loading={notesLoading}
+              onOpenNote={handleSelectNote}
+              onSearch={() => setPaletteQuery("")}
+              onCreateNote={handleCreateNote}
+              onOpenDaily={() => handleOpenDaily(toIsoDate(new Date()))}
+            />
           ) : graphActive ? (
             notesLoading && graphData.nodes.length === 0 ? (
               <SkeletonGraph />

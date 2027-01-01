@@ -102,6 +102,6 @@ describe("Editor — typing basics (#571)", () => {
   it("saves on Ctrl+S with Caps Lock on", () => {
     const { textarea, onSave } = setup("text");
     fireEvent.keyDown(textarea, { key: "S", ctrlKey: true });
-    expect(onSave).toHaveBeenCalledWith("text");
+    expect(onSave).toHaveBeenCalledWith("text", "n1");
   });
 });

@@ -48,6 +48,7 @@ import { formatEmbed, parseEmbed, replaceEmbed } from "../../lib/imageEmbed";
 import { coverOf, hideFrontmatter, withCover } from "../../lib/noteCover";
 import { toast } from "../../lib/toast";
 import { AnimatePresence } from "framer-motion";
+import { CodeBlock } from "./CodeBlock";
 import "./Editor.css";
 import "./Images.css";
 
@@ -661,21 +662,6 @@ export function Editor({
     [],
   );
 
-  const renderPre = useCallback(
-    ({ children, ...rest }: React.HTMLAttributes<HTMLPreElement> & { children?: React.ReactNode }) => {
-      // Extract the fenced language from the child <code class="language-xxx">
-      const child = children as { props?: { className?: string } } | undefined;
-      const lang = /language-(\w+)/.exec(child?.props?.className || "")?.[1];
-      return (
-        <div className="code-block">
-          {lang && <span className="code-lang">{lang}</span>}
-          <pre {...rest}>{children}</pre>
-        </div>
-      );
-    },
-    [],
-  );
-
   // Renders an ![[image]] embed (attachment:// url) via the authenticated
   // loader; falls back to a normal <img> for ordinary markdown images (#153).
   // The data-* props come from remarkImageEmbeds. The list is read from a ref: a
@@ -1053,7 +1039,7 @@ export function Editor({
             <div className="markdown-body-inner">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkImageEmbeds, remarkWikilinks, remarkTags, remarkCallouts]}
-                components={{ code: renderCode, pre: renderPre, a: renderAnchor, input: renderCheckbox, img: renderImage }}
+                components={{ code: renderCode, pre: CodeBlock, a: renderAnchor, input: renderCheckbox, img: renderImage }}
                 urlTransform={wikiUrlTransform}
               >
                 {visibleText}

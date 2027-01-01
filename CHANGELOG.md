@@ -244,6 +244,9 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   that text: you can keep the text as a new note or discard it. Notes from other vaults no
   longer appear in the open vault's list, and switching vaults quickly no longer shows the
   previous vault's notes.
+- The Privacy Policy, Terms of Service and Cookie Policy links work in the desktop app: they
+  open the bundled page in a small window of its own (a tab in a browser) and use the
+  accent colour.
 - Text typed offline in a note you then left (or before closing the app) is sent as soon as
   the server is reachable, without reopening the note.
 - `[[links]]` written as code (in backticks or a code block) no longer show up as links in

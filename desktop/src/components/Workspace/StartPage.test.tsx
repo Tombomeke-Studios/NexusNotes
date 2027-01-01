@@ -1,7 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { StartPage } from "./StartPage";
 import type { Note } from "../../lib/types";
+import type { Attachment } from "../../lib/api";
+
+vi.mock("../../lib/attachmentClient", () => ({
+  listAttachments: async () => [{ id: "a1", filename: "sky.png", mime_type: "image/png" } as Attachment],
+  attachmentObjectUrl: async (a: Attachment) => `blob:app/${a.id}`,
+}));
 
 const note = { id: "n1", title: "Garden plan", path: "Garden", content: "# Garden plan\n\nSow garlic.", updated_at: "2026-01-01" } as Note;
 
@@ -35,5 +41,12 @@ describe("StartPage (#619)", () => {
     expect(screen.queryByRole("region", { name: "Continue" })).toBeNull();
     setup({ loading: true });
     expect(screen.queryByRole("region", { name: "Continue" })).toBeNull();
+  });
+
+  it("shows a note's cover on its card (#629)", async () => {
+    const content = '---\ncover: "[[sky.png]]"\n---\nSow garlic.';
+    setup({ notes: [{ ...note, content }], vault: { id: "v1", encryption: "none" } });
+    const card = screen.getByRole("button", { name: /Garden plan.*Sow garlic\./ });
+    await waitFor(() => expect(card.querySelector("img")?.getAttribute("src")).toBe("blob:app/a1"));
   });
 });

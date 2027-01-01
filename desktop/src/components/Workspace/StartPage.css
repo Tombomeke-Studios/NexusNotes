@@ -167,3 +167,12 @@
   .start-cards { grid-template-columns: minmax(0, 1fr); }
   .start-card { min-height: 0; }
 }
+
+/* A cover photo fills the top of its card (#629). */
+.start-card .note-cover-photo {
+  height: 84px;
+  margin: -14px -15px 4px;
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+.start-card .note-cover-photo > img { transition: transform 0.5s var(--easing-spring); }
+.start-card:hover .note-cover-photo > img { transform: scale(1.05); }

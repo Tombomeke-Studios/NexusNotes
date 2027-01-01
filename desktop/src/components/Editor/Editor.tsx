@@ -123,6 +123,8 @@ interface EditorProps {
   headingRequest?: HeadingRequest | null;
   /** The request was looked at; `found` says whether the note has that heading. */
   onHeadingHandled?: (request: HeadingRequest, found: boolean) => void;
+  /** Underline misspelled words in the source pane (#572). */
+  spellCheck?: boolean;
 }
 
 export interface ReplaceRequest {
@@ -166,6 +168,7 @@ export function Editor({
   savedFlash = 0,
   headingRequest = null,
   onHeadingHandled,
+  spellCheck = false,
 }: EditorProps) {
   // A completed save flashes the title once (#430); cleared when it ends.
   const [titleFlash, setTitleFlash] = useState(false);
@@ -993,7 +996,7 @@ export function Editor({
                 uploadFiles(files);
               }
             }}
-            spellCheck={false}
+            spellCheck={spellCheck}
             placeholder="Start writing..."
           />
           {/* [[link]] autocomplete (#548); remounts with the textarea. */}

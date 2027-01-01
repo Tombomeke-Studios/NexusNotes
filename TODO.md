@@ -55,8 +55,8 @@ Primary focus: desktop application (Tauri + React) and its backend (Go sync serv
 - [x] Outline panel works in the source-only view and targets the clicked heading (#610)
 - [x] Sprint 2: links to attached files save the file instead of creating an empty note (#566)
 - [ ] Sprint 2: update links on rename (#570), editor basics after a keymap decision (#571), rename folders and Move to… (#573)
-- [ ] Later: spell-check toggle (#572)
 - [x] `feature/editor-basics`: Enter continues lists, tasks and quotes; Tab / Shift+Tab indent; Ctrl+B bold, Ctrl+I italic, Ctrl+K link; the sidebar toggle moved to Ctrl+Shift+B and keeps Ctrl+B outside the editor (#571)
+- [x] `feature/spell-check`: Check spelling toggle in Settings > Appearance, off by default (#572)
 
 ---
 

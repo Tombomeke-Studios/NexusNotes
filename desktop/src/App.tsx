@@ -393,6 +393,11 @@ export default function App() {
     deletedElsewhere;
   // While that question is open nothing may be saved to the deleted note.
   const ignoreSave = useCallback(() => {}, []);
+  // The editor's own saves: text typed in a note that is no longer the open one
+  // must never be written to the note that is (#631).
+  const handleEditorSave = useCallback((content: string, noteId: string) => {
+    if (activeNoteRef.current?.id === noteId) void handleSaveNoteRef.current(content);
+  }, []);
   // note:trashed is followed by a note:deleted for the same note (#569).
   const trashEchoes = useRef(createTrashEchoes()).current;
   // The open vault's Trash (#569); nothing while the vault is locked.
@@ -903,6 +908,7 @@ export default function App() {
       setActiveTabKey(existing.id);
       const note = await decryptIncoming(await notesApi.get(existing.id));
       if (selection !== selectionSeq.current) return;
+      void flushPendingSave(); // typed while this note was loading (#631)
       setActiveNote(note);
       setEditorContent(note.content);
       setSaveStatus("saved");
@@ -1505,6 +1511,9 @@ export default function App() {
       if (selection === selectionSeq.current) setLoadingNoteId(null);
     }
     if (selection !== selectionSeq.current) return;
+    // The outgoing note stayed editable while this one loaded: queue what was
+    // typed in it since, before the open note changes (#631).
+    void flushPendingSave();
     // Restore unsaved local text (a draft after an abrupt close, or for e2ee
     // vaults the in-memory text of a save the server hasn't confirmed) so work
     // isn't lost. It opens on the version it was written against, not on this
@@ -2186,7 +2195,7 @@ export default function App() {
                 setRailView("files");
                 updatePrefs({ leftOpen: true });
               }}
-              onSave={deletedElsewhere.deleted ? ignoreSave : handleSaveNote}
+              onSave={deletedElsewhere.deleted ? ignoreSave : handleEditorSave}
               onRename={handleRenameNote}
               onRenameCommit={handleRenameCommit}
               onCreateNote={handleCreateNoteWithTitle}

@@ -162,6 +162,8 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
   running, and restarts the bundled one if it exits.
 
 ### Fixed
+- Typing in a note while the next one was still loading could overwrite that next note with the
+  first note's text. Late edits are now saved to the note they were typed in.
 - Graph folders no longer share or nearly share a colour (such as Examples and Daily): each
   folder of a vault gets its own from a colour-blind-safe palette, the same in the full graph,
   the local graph and the legend.

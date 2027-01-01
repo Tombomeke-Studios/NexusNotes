@@ -61,7 +61,8 @@ interface EditorProps {
   onCursorChange?: (line: number, col: number) => void;
   onLiveChange?: (content: string) => void;
   onTagClick?: (tag: string) => void;
-  onSave: (content: string) => void;
+  /** `noteId` is the note the text was typed in; by now another one may be open (#631). */
+  onSave: (content: string, noteId: string) => void;
   onRename: (title: string) => void;
   onRenameCommit: (title: string) => void;
   onCreateNote: (title: string) => void;
@@ -194,6 +195,17 @@ export function Editor({
   }, []);
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const pendingSaveRef = useRef<() => void>();
+  // An editor that leaves the screen saves at once: a timer that outlives it
+  // would fire while another note is open (#631).
+  useEffect(
+    () => () => {
+      if (!saveTimerRef.current) return;
+      clearTimeout(saveTimerRef.current);
+      pendingSaveRef.current?.();
+    },
+    [],
+  );
   const onSaveRef = useRef(onSave);
   const contentRef = useRef(content);
   const prevNoteIdRef = useRef<string | null>(null);
@@ -348,8 +360,15 @@ export function Editor({
         clearTimeout(saveTimerRef.current);
       }
       if (pausedRef.current) return; // don't autosave while a close dialog is open
+      const noteId = noteRef.current?.id;
+      if (!noteId) return;
+      const save = () => {
+        saveTimerRef.current = undefined;
+        onSaveRef.current(value, noteId);
+      };
+      pendingSaveRef.current = save;
       saveTimerRef.current = setTimeout(() => {
-        onSaveRef.current(value);
+        save();
         setHasChanges(false);
       }, 1000);
     },
@@ -395,7 +414,7 @@ export function Editor({
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
         if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-        onSaveRef.current(contentRef.current);
+        if (noteRef.current) onSaveRef.current(contentRef.current, noteRef.current.id);
         setHasChanges(false);
       }
       // Ctrl+F: find in the open note (#547), never the browser's own find.

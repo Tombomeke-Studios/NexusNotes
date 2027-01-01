@@ -36,3 +36,15 @@ describe("remarkImageEmbeds transformer", () => {
     expect(para[1].url).toBe("attachment://a.png");
   });
 });
+
+describe("embed details (#628)", () => {
+  it("passes the width and caption on, and where each embed stands", () => {
+    const source = "> ![[a.png]] and ![[a.png|Beds|300]]";
+    const nodes = expandEmbeds("![[a.png]] and ![[a.png|Beds|300]]", source, 2) as Array<{ alt: string; data?: { hProperties: unknown } }>;
+    expect(nodes[0].data?.hProperties).toEqual({ dataOffset: 2, dataRaw: "![[a.png]]" });
+    expect(nodes[2].alt).toBe("Beds");
+    expect(nodes[2].data?.hProperties).toEqual({
+      dataCaption: "Beds", dataWidth: 300, dataOffset: source.lastIndexOf("![["), dataRaw: "![[a.png|Beds|300]]",
+    });
+  });
+});

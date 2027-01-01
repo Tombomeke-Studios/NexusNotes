@@ -2,11 +2,16 @@ import { useMemo } from "react";
 import type { Note } from "../../lib/types";
 import { firstLine, greeting, notesToContinue } from "../../lib/startPage";
 import { relativeTimeLabel } from "../../lib/stats";
+import type { VaultLike } from "../../lib/vaultKeys";
+import { coverOf } from "../../lib/noteCover";
+import { NoteCover } from "../NoteCover";
 import { Logo } from "../Logo";
 import "./StartPage.css";
 
 interface StartPageProps {
   vaultName: string;
+  /** The open vault, to load cover photos from (#629). */
+  vault?: VaultLike;
   notes: Note[];
   /** Recently opened note ids, most recent first. */
   recentIds: string[];
@@ -20,6 +25,7 @@ interface StartPageProps {
 /** What the workspace shows while no note is open (#619): pick up where you left off, or start. */
 export function StartPage({
   vaultName,
+  vault,
   notes,
   recentIds,
   loading,
@@ -60,16 +66,20 @@ export function StartPage({
           <section aria-label="Continue">
             <h2 className="start-page-label">Continue</h2>
             <div className="start-cards">
-              {cards.map((note) => (
-                <button key={note.id} className="start-card" onPointerMove={light} onClick={() => onOpenNote(note.id)}>
-                  <span className="start-card-title">{note.title || "Untitled"}</span>
-                  <span className="start-card-text">{firstLine(note.content) || "No text yet"}</span>
-                  <span className="start-card-meta">
-                    <span className="start-card-folder">{note.path || "Vault root"}</span>
-                    <span>{relativeTimeLabel(new Date(note.updated_at))}</span>
-                  </span>
-                </button>
-              ))}
+              {cards.map((note) => {
+                const cover = coverOf(note.content);
+                return (
+                  <button key={note.id} className="start-card" onPointerMove={light} onClick={() => onOpenNote(note.id)}>
+                    {cover && vault && <NoteCover noteId={note.id} name={cover} vault={vault} />}
+                    <span className="start-card-title">{note.title || "Untitled"}</span>
+                    <span className="start-card-text">{firstLine(note.content) || "No text yet"}</span>
+                    <span className="start-card-meta">
+                      <span className="start-card-folder">{note.path || "Vault root"}</span>
+                      <span>{relativeTimeLabel(new Date(note.updated_at))}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
         )}

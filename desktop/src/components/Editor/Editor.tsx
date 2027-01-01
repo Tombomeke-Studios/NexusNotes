@@ -31,7 +31,15 @@ import { wikiUrlTransform } from "../../lib/markdownUrls";
 import { ApiError, type Attachment } from "../../lib/api";
 import { listAttachments, uploadAttachment, onAttachmentsChanged } from "../../lib/attachmentClient";
 import { AttachmentImage } from "./AttachmentImage";
+import { ImageViewer, type ViewerImage } from "./ImageViewer";
+import { ImageMenu } from "./ImageMenu";
+import { CoverImage } from "../NoteCover";
+import { formatEmbed, parseEmbed, replaceEmbed } from "../../lib/imageEmbed";
+import { coverOf, hideFrontmatter, withCover } from "../../lib/noteCover";
+import { toast } from "../../lib/toast";
+import { AnimatePresence } from "framer-motion";
 import "./Editor.css";
+import "./Images.css";
 
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("js", javascript);
@@ -153,7 +161,19 @@ export function Editor({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // The current note's attachments, for resolving ![[image]] embeds (#153).
   const [attachmentList, setAttachmentList] = useState<Attachment[]>([]);
-  const [uploading, setUploading] = useState(false);
+  // The note whose attachments the list holds, once they are known.
+  const [listedNoteId, setListedNoteId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<{ name: string; at: number; of: number } | null>(null);
+  // Files are being dragged over the note (#626).
+  const [dropping, setDropping] = useState(false);
+  const [viewer, setViewer] = useState<{ images: ViewerImage[]; start: number } | null>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   // Why the last drop/paste could not be attached (blocked vault or a failed upload).
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const blockReasonRef = useRef(attachmentBlockReason);
@@ -290,7 +310,8 @@ export function Editor({
       if (!vaultRef.current) return;
       listAttachments(note.id, vaultRef.current)
         .then((list) => active && setAttachmentList(list))
-        .catch(() => active && setAttachmentList([]));
+        .catch(() => active && setAttachmentList([]))
+        .finally(() => active && setListedNoteId(note.id));
     };
     load();
     // The Files panel (#238) uploads and deletes too.
@@ -309,35 +330,31 @@ export function Editor({
     onCursorChange(line, col);
   };
 
-  // Uploads dropped/pasted files to the current note and inserts an embed for
-  // each at the cursor: images as `![[name]]`, other files as `[[name]]` (#153).
-  const uploadFiles = useCallback(async (files: File[]) => {
+  // Uploads files to the note that is open now and hands each to `place`, as
+  // long as that note is still the one on screen: an upload that finishes after
+  // switching must not touch the next note (#630).
+  const uploadEach = useCallback(async (files: File[], place: (att: Attachment) => void) => {
     const current = noteRef.current;
     if (!current || files.length === 0) return;
     if (blockReasonRef.current) {
       setUploadNotice(blockReasonRef.current);
       return;
     }
-    setUploading(true);
+    const stillOpen = () => mountedRef.current && noteRef.current?.id === current.id;
+    let elsewhere = 0;
     try {
-      for (const file of files) {
+      for (const [i, file] of files.entries()) {
+        setUploading({ name: file.name, at: i + 1, of: files.length });
         try {
-          if (!vaultRef.current) throw new Error("vault not loaded");
-          const att = await uploadAttachment(current.id, file, vaultRef.current);
+          const target = vaultRef.current;
+          if (!target || (current.vault_id && target.id !== current.vault_id)) throw new Error("vault not loaded");
+          const att = await uploadAttachment(current.id, file, target);
+          if (!stillOpen()) {
+            elsewhere++;
+            continue;
+          }
           setAttachmentList((prev) => [...prev, att]);
-          const embed = att.mime_type.startsWith("image/") ? `![[${att.filename}]]` : `[[${att.filename}]]`;
-          const el = textareaRef.current;
-          const value = contentRef.current;
-          const at = el && typeof el.selectionStart === "number" ? el.selectionStart : value.length;
-          const insert = (at > 0 && value[at - 1] !== "\n" ? "\n" : "") + embed + "\n";
-          const next = value.slice(0, at) + insert + value.slice(at);
-          handleChangeRef.current(next);
-          requestAnimationFrame(() => {
-            if (!el) return;
-            const caret = at + insert.length;
-            el.focus();
-            el.setSelectionRange(caret, caret);
-          });
+          place(att);
         } catch (err) {
           // Keep going with the other files, but say why this one was skipped.
           setUploadNotice(
@@ -346,9 +363,59 @@ export function Editor({
         }
       }
     } finally {
-      setUploading(false);
+      setUploading(null);
+    }
+    if (elsewhere > 0) {
+      toast(
+        `${elsewhere === 1 ? "The upload is" : `${elsewhere} uploads are`} in the Files tab of the note you added ${elsewhere === 1 ? "it" : "them"} to, not in its text yet.`,
+      );
     }
   }, []);
+
+  // Inserts an embed at the cursor: images as `![[name]]`, other files as `[[name]]` (#153).
+  const insertEmbed = useCallback((att: Attachment) => {
+    const embed = att.mime_type.startsWith("image/") ? `![[${att.filename}]]` : `[[${att.filename}]]`;
+    const el = textareaRef.current;
+    const value = contentRef.current;
+    const at = el && typeof el.selectionStart === "number" ? el.selectionStart : value.length;
+    const insert = (at > 0 && value[at - 1] !== "\n" ? "\n" : "") + embed + "\n";
+    handleChangeRef.current(value.slice(0, at) + insert + value.slice(at));
+    requestAnimationFrame(() => {
+      if (!el) return;
+      const caret = at + insert.length;
+      el.focus();
+      el.setSelectionRange(caret, caret);
+    });
+  }, []);
+  const uploadFiles = useCallback((files: File[]) => uploadEach(files, insertEmbed), [uploadEach, insertEmbed]);
+
+  const setCover = useCallback((name: string | null) => {
+    const next = withCover(contentRef.current, name);
+    if (next !== contentRef.current) handleChangeRef.current(next);
+  }, []);
+  const cover = useMemo(() => coverOf(content), [content]);
+  const visibleText = useMemo(() => hideFrontmatter(content), [content]);
+
+  // Opens the viewer (#627) on one image of the reading pane, with the others next to it.
+  const openViewer = useCallback((img: HTMLImageElement) => {
+    const all = Array.from(previewRef.current?.querySelectorAll<HTMLImageElement>(".attachment-image") ?? []).filter(
+      (i) => i === img || i.naturalWidth > 0,
+    );
+    setViewer({
+      start: Math.max(0, all.indexOf(img)),
+      images: all.map((i) => {
+        const { left, top, width, height } = i.getBoundingClientRect();
+        return {
+          src: i.src,
+          alt: i.alt || "Image",
+          caption: i.dataset.caption ?? "",
+          rect: { left, top, width, height },
+          natural: { width: i.naturalWidth, height: i.naturalHeight },
+        };
+      }),
+    });
+  }, []);
+  useEffect(() => setViewer(null), [note?.id]);
 
   const handleChange = useCallback(
     (value: string) => {
@@ -534,16 +601,48 @@ export function Editor({
 
   // Renders an ![[image]] embed (attachment:// url) via the authenticated
   // loader; falls back to a normal <img> for ordinary markdown images (#153).
+  // The data-* props come from remarkImageEmbeds. The list is read from a ref: a
+  // renderer that changes with it is a new component to React, and every image
+  // would load again after each upload.
+  const attachmentListRef = useRef(attachmentList);
+  attachmentListRef.current = attachmentList;
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
   const renderImage = useCallback(
-    ({ src, alt }: React.ImgHTMLAttributes<HTMLImageElement>) => {
+    ({ src, alt, ...rest }: React.ImgHTMLAttributes<HTMLImageElement>) => {
       const url = typeof src === "string" ? src : "";
       if (url.startsWith("attachment://")) {
         const name = decodeURIComponent(url.slice("attachment://".length));
-        return <AttachmentImage name={name} alt={alt ?? ""} list={attachmentList} />;
+        const data = rest as Record<string, unknown>;
+        const width = data["data-width"] === undefined ? null : Number(data["data-width"]);
+        const caption = String(data["data-caption"] ?? "");
+        const raw = data["data-raw"];
+        const place = typeof raw === "string" ? { offset: Number(data["data-offset"]), raw } : null;
+        return (
+          <AttachmentImage
+            name={name}
+            alt={alt ?? ""}
+            list={attachmentListRef.current}
+            width={width}
+            caption={caption}
+            onOpen={openViewer}
+            onUseAsCover={() => setCover(name)}
+            onChange={
+              place && !readOnlyRef.current
+                ? (change) => {
+                    const next = replaceEmbed(contentRef.current, place, formatEmbed({ ...parseEmbed(name, ""), width, caption, ...change }));
+                    if (next !== null && next !== contentRef.current) handleChangeRef.current(next);
+                  }
+                : undefined
+            }
+          />
+        );
       }
-      return <img className="attachment-image" src={url} alt={alt ?? ""} />;
+      return (
+        <img className="attachment-image attachment-image--plain" src={url} alt={alt ?? ""} onClick={(e) => openViewer(e.currentTarget)} />
+      );
     },
-    [attachmentList],
+    [openViewer, setCover],
   );
 
   const renderAnchor = useCallback(
@@ -660,6 +759,15 @@ export function Editor({
         />
         <div className="editor-toolbar-right">
           {hasChanges && <span className="editor-unsaved">Edited</span>}
+          {!readOnly && (
+            <ImageMenu
+              hasCover={cover !== null}
+              onPick={(target, files) =>
+                void (target === "cover" ? uploadEach(files.slice(0, 1), (att) => setCover(att.filename)) : uploadFiles(files))
+              }
+              onRemoveCover={() => setCover(null)}
+            />
+          )}
           <div className="editor-mode-toggle">
             <button
               className={mode === "edit" ? "active" : ""}
@@ -705,7 +813,35 @@ export function Editor({
         ref={contentRowRef}
         key={note.id}
         className={`editor-content editor-content--${mode}`}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
+          // Without this the window would open the dropped file instead.
+          e.preventDefault();
+          e.dataTransfer.dropEffect = readOnly ? "none" : "copy";
+          if (!readOnly) setDropping(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
+        }}
+        onDrop={(e) => {
+          setDropping(false);
+          const files = Array.from(e.dataTransfer.files);
+          if (files.length === 0) return;
+          e.preventDefault();
+          if (!readOnly) void uploadFiles(files);
+        }}
       >
+        {dropping && (
+          <div className="editor-drop" aria-hidden="true">
+            <div className="editor-drop-card">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+                <rect x="4" y="6" width="26" height="22" rx="4" stroke="currentColor" strokeWidth="1.8" />
+                <path className="editor-drop-arrow" d="M17 11v10M12.8 17.2L17 21.4l4.2-4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>Drop to add to this note</span>
+            </div>
+          </div>
+        )}
         {(mode === "edit" || mode === "split") && (
           <div
             className="editor-source"
@@ -751,13 +887,6 @@ export function Editor({
             onSelect={(e) => reportCursor(e.currentTarget)}
             onClick={(e) => reportCursor(e.currentTarget)}
             onKeyUp={(e) => reportCursor(e.currentTarget)}
-            onDrop={(e) => {
-              const files = Array.from(e.dataTransfer.files);
-              if (files.length > 0) {
-                e.preventDefault();
-                uploadFiles(files);
-              }
-            }}
             onPaste={(e) => {
               const files = Array.from(e.clipboardData.files);
               if (files.length > 0) {
@@ -779,7 +908,11 @@ export function Editor({
           </div>
         )}
         {uploading && (
-          <div className="editor-uploading">Uploading…</div>
+          <div className="editor-uploading" role="status">
+            <span className="editor-uploading-spin" aria-hidden="true" />
+            Uploading {uploading.name}
+            {uploading.of > 1 && ` (${uploading.at} of ${uploading.of})`}
+          </div>
         )}
         {!uploading && uploadNotice && (
           <div className="editor-uploading editor-uploading--notice" role="status">
@@ -801,18 +934,35 @@ export function Editor({
         )}
         {(mode === "preview" || mode === "split") && (
           <div ref={previewRef} className="editor-preview markdown-body" style={{ fontSize }} onScroll={hoverLink ? hideLinkPreview : undefined}>
+            {cover && listedNoteId === note.id && (
+              <div className="note-cover">
+                {attachmentList.some((a) => a.filename === cover) ? (
+                  <CoverImage key={cover} name={cover} list={attachmentList} />
+                ) : (
+                  <span className="note-cover-missing">The cover {cover} is not among this note&rsquo;s files.</span>
+                )}
+                {!readOnly && (
+                  <button className="note-cover-remove" onClick={() => setCover(null)}>
+                    Remove cover
+                  </button>
+                )}
+              </div>
+            )}
             <div className="markdown-body-inner">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkImageEmbeds, remarkWikilinks, remarkTags, remarkCallouts]}
                 components={{ code: renderCode, pre: renderPre, a: renderAnchor, input: renderCheckbox, img: renderImage }}
                 urlTransform={wikiUrlTransform}
               >
-                {content}
+                {visibleText}
               </ReactMarkdown>
             </div>
           </div>
         )}
       </div>
+      <AnimatePresence>
+        {viewer && <ImageViewer key="viewer" images={viewer.images} start={viewer.start} onClose={() => setViewer(null)} />}
+      </AnimatePresence>
       {hoverLink && (() => {
         const target = notes.find((n) => n.id === hoverLink.noteId);
         return target ? <LinkPreview key={hoverLink.noteId} note={target} anchor={hoverLink.rect} /> : null;

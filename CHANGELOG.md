@@ -6,6 +6,14 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 ## [Unreleased]
 
 ### Added
+- Images button in the note's title bar: insert one or more images, or give the note a cover
+  photo. Dragging files over a note shows where they land, and uploads show their progress.
+- Click an image to see it full size: zoom with the wheel or + and -, drag to move around, and
+  use the arrow keys for the other images in the note.
+- Drag the edge of an image to resize it and add a caption under it. Both are stored in the
+  embed itself (`![[photo.jpg|Caption|400]]`), so they sync and export with the note.
+- Cover photos: shown above the note and on its card on the start page. Note properties at the
+  top of a note are no longer printed as text in the preview.
 - Start page when no note is open: a greeting, cards to continue in your latest notes, and the
   quick actions with their shortcuts.
 - The outline marks the section you are reading; the marker glides along as you scroll.
@@ -180,6 +188,8 @@ before 1.0.0 a minor bump may change the API. See [docs/deployment.md](docs/depl
 - An auto-lock that can't go ahead because a note couldn't be saved no longer tries again
   every 15 seconds for as long as you are away: it waits longer after each attempt (up to
   five minutes) and starts over when you come back.
+- An image that finishes uploading after you switched notes no longer ends up in the note you
+  switched to.
 - The folder filter lists every top-level folder and finds the notes in it, and the Info tab
   shows the folder of a note instead of "Vault root".
 - The storage notice no longer covers the links on the sign-in card.

@@ -2151,6 +2151,7 @@ export default function App() {
           ) : tabs.length === 0 ? (
             <StartPage
               vaultName={activeVault?.name ?? "this vault"}
+              vault={activeVault}
               notes={noteList}
               recentIds={recentIds}
               loading={notesLoading}

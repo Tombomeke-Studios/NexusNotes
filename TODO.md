@@ -874,6 +874,13 @@ This entry is retained so that existing issue references remain valid.
 ## `feature/late-autosave` - Saves after switching notes
 
 - [x] Fix a late autosave overwriting the note opened next (#631)
+## `feature/images` - Images in notes
+
+- [x] Add an insert image button, a visible drop area and upload progress (#626)
+- [x] Add a full-size image viewer with zoom (#627)
+- [x] Add image resizing and captions (#628)
+- [x] Add cover photos to notes and start page cards (#629)
+- [x] Fix an upload landing in the wrong note after switching notes (#630)
 
 ---
 

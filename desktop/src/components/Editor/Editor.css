@@ -126,6 +126,7 @@
 
 /* --- Content row --- */
 .editor-content {
+  position: relative;
   flex: 1;
   display: flex;
   overflow: hidden;
@@ -666,13 +667,6 @@
 .hljs-punctuation { color: #9399b2; }
 
 /* Attachments (#153): inline images and upload states. */
-.attachment-image {
-  max-width: 100%;
-  border-radius: 8px;
-  margin: 4px 0;
-}
-
-.attachment-loading,
 .attachment-missing {
   display: inline-block;
   padding: 2px 8px;

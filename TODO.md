@@ -870,6 +870,12 @@ This entry is retained so that existing issue references remain valid.
 
 ---
 
+## `feature/late-autosave` - Saves after switching notes
+
+- [x] Fix a late autosave overwriting the note opened next (#631)
+
+---
+
 ## `feature/structured-data` - Note properties and database views (#235)
 
 - [ ] Build a note properties panel in the editor sidebar that renders YAML front-matter as an editable key-value interface rather than raw YAML

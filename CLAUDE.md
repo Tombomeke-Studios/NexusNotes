@@ -198,6 +198,11 @@ it is what it exists for:
 | `src/components/Auth.tsx` + `AuthBackground.tsx` | Login/signup screen; animated mouse-reactive node-graph background |
 | `src/components/Workspace/` | Shell chrome: top bar (breadcrumb, window controls), activity rail, panel styles |
 | `src/components/Workspace/StartPage.tsx` + `src/lib/startPage.ts` | Start page while no note is open (#619): greeting, cards for the notes to continue in, quick actions |
+| `src/components/Editor/AttachmentImage.tsx` + `src/lib/imageEmbed.ts` | Images in the preview: placeholder, resize by the edge, caption (#628). Syntax `![[file\|caption\|width]]`; `imageEmbed.ts` is the only parser/writer, and `remarkImageEmbeds.ts` passes the embed's place in the text along so the right one is rewritten |
+| `src/components/Editor/ImageViewer.tsx` + `src/lib/imageZoom.ts` | Full-size image viewer (#627): grows out of the image, zoom and pan maths kept pure in `imageZoom.ts` |
+| `src/components/Editor/ImageMenu.tsx` | Images button in the note's title bar (#626): insert images, add/change/remove the cover |
+| `src/components/NoteCover.tsx` + `src/lib/noteCover.ts` | Cover photo (#629): `cover: "[[file]]"` in the front matter, shown above the note and on start page cards; `hideFrontmatter` blanks properties in the preview without moving text offsets |
+| `src/lib/useAttachmentUrl.ts` | Object URL of an attachment by id, loaded once and revoked after use (images and covers) |
 | `src/components/Workspace/WindowControls.tsx` | Native minimize/maximize/close controls (reused by top bar + login screen) |
 | `src/components/Editor/` | Markdown editor with live preview; `LinkPreview.tsx` + `src/lib/linkPreview.ts` show a [[link]]'s target on hover (#425) |
 | `src/components/Editor/FindBar.tsx` + `src/lib/findReplace.ts` | Find and replace in the open note (#547): Ctrl+F bar (count, Enter/Shift+Enter, match case, whole word), matches marked in the highlight layer; Replace / Replace all edit the textarea with `execCommand("insertText")` (`src/lib/textareaEdit.ts`, shared) so Ctrl+Z undoes them and autosave sees them |
